@@ -1,0 +1,198 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "detail": "['landing', 'warehouse']",
+      "name": "SeaweedFS buckets landing and warehouse exist",
+      "passed": true
+    },
+    {
+      "detail": "objects=7",
+      "name": "Landing raw files are present",
+      "passed": true
+    },
+    {
+      "detail": "{'.avro': 42, '.json': 22, '.parquet': 36}",
+      "name": "Warehouse contains Parquet data files",
+      "passed": true
+    },
+    {
+      "detail": "{'.avro': 42, '.json': 22, '.parquet': 36}",
+      "name": "Warehouse contains Iceberg metadata JSON",
+      "passed": true
+    },
+    {
+      "detail": "{'.avro': 42, '.json': 22, '.parquet': 36}",
+      "name": "Warehouse contains Iceberg manifests Avro",
+      "passed": true
+    },
+    {
+      "detail": "files=6",
+      "name": "Landing files match SHA-256 manifest",
+      "passed": true
+    },
+    {
+      "detail": "actual={'customers_raw': 275, 'orders_raw': 1650, 'order_items_raw': 4024} expected={'customers_raw': 275, 'orders_raw': 1650, 'order_items_raw': 4024}",
+      "name": "Bronze row counts equal raw CSV row counts",
+      "passed": true
+    },
+    {
+      "detail": "actual=250 expected=250",
+      "name": "Silver customers row count matches independent reference",
+      "passed": true
+    },
+    {
+      "detail": "actual=1600 expected=1600",
+      "name": "Silver orders row count matches independent reference",
+      "passed": true
+    },
+    {
+      "detail": "actual=4001 expected=4001",
+      "name": "Silver order_items row count matches independent reference",
+      "passed": true
+    },
+    {
+      "detail": "actual=7 expected=7",
+      "name": "Silver orders_rejected row count matches independent reference",
+      "passed": true
+    },
+    {
+      "detail": "actual=5 expected=5",
+      "name": "Silver order_items_rejected row count matches independent reference",
+      "passed": true
+    },
+    {
+      "detail": "{'customers': 0, 'orders': 0, 'order_items': 0}",
+      "name": "Silver business keys are unique",
+      "passed": true
+    },
+    {
+      "detail": "invalid=0",
+      "name": "Silver has no null or empty business keys",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "Silver order statuses are valid",
+      "passed": true
+    },
+    {
+      "detail": "actual_rows=520 expected_rows=520",
+      "name": "Gold daily category revenue matches independent reference row by row",
+      "passed": true
+    },
+    {
+      "detail": "actual_rows=250 expected_rows=250",
+      "name": "Gold customer lifetime value matches independent reference row by row",
+      "passed": true
+    },
+    {
+      "detail": "actual={'revenue': '543002.50', 'units': 7360} expected=543002.50/7360",
+      "name": "Gold revenue and units totals match reference",
+      "passed": true
+    },
+    {
+      "detail": "530a1038c8b3 -> d45b35b26d60",
+      "name": "Trino UPDATE advances Nessie main commit",
+      "passed": true
+    },
+    {
+      "detail": "actual=updated",
+      "name": "Trino UPDATE changed current row note",
+      "passed": true
+    },
+    {
+      "detail": "spark=updated",
+      "name": "Spark reads Trino-written state from main",
+      "passed": true
+    },
+    {
+      "detail": "branch_note=baseline branch_count=1",
+      "name": "Historical Nessie branch preserves pre-update value",
+      "passed": true
+    },
+    {
+      "detail": "note_after_rollback=baseline",
+      "name": "Nessie reference assignment rolls main back to baseline state",
+      "passed": true
+    },
+    {
+      "detail": "before=['customer_id', 'name', 'city', 'created_at', 'updated_at'] after=['customer_id', 'name', 'city', 'created_at', 'updated_at', 'loyalty_tier'] historical=['customer_id', 'name', 'city', 'created_at', 'updated_at']",
+      "name": "Schema evolution adds loyalty_tier column while historical branch keeps old schema",
+      "passed": true
+    },
+    {
+      "detail": "{'populated_loyalty_tier': 1, 'total': 250}",
+      "name": "Schema evolution updated new column for C0001 and left other rows null",
+      "passed": true
+    },
+    {
+      "detail": "historical_count=250",
+      "name": "Historical branch row count matches pre-evolution table",
+      "passed": true
+    },
+    {
+      "detail": "3.5.10",
+      "name": "Spark version is 3.5.10",
+      "passed": true
+    },
+    {
+      "detail": "484",
+      "name": "Trino version is 484",
+      "passed": true
+    },
+    {
+      "detail": "snapshots=1",
+      "name": "Iceberg snapshots metadata table is populated",
+      "passed": true
+    },
+    {
+      "detail": "files=4",
+      "name": "Iceberg files metadata table lists Parquet files under s3://warehouse",
+      "passed": true
+    },
+    {
+      "detail": "partitions=4 months=['2026-01', '2026-02', '2026-03', '2026-04']",
+      "name": "Gold table hidden partitioning creates one partition per active month",
+      "passed": true
+    },
+    {
+      "detail": "actual={'rows': 153, 'revenue': '154426.10'} expected={'rows': 153, 'revenue': Decimal('154426.10')}",
+      "name": "Partition-filtered revenue query matches reference",
+      "passed": true
+    },
+    {
+      "detail": "main_before=1 branch=2 main_while=1",
+      "name": "Nessie branch isolated write from main",
+      "passed": true
+    },
+    {
+      "detail": "main_after=2",
+      "name": "Nessie merge makes branch write visible on main",
+      "passed": true
+    },
+    {
+      "detail": "['feature-price-correction', 'history-baseline', 'history-schema-evolution', 'main']",
+      "name": "Nessie references include main and feature branch",
+      "passed": true
+    },
+    {
+      "detail": "before=411556ada56b after=8730c70b035c",
+      "name": "Nessie main hash advanced after merge",
+      "passed": true
+    },
+    {
+      "detail": "specVersion=2.2.0",
+      "name": "Nessie Iceberg REST config exposes warehouse",
+      "passed": true
+    },
+    {
+      "detail": "{'bronze': ['customers_raw', 'order_items_raw', 'orders_raw'], 'gold': ['customer_lifetime_value', 'daily_category_revenue'], 'silver': ['customers', 'order_items', 'order_items_rejected', 'orders', 'orders_rejected']}",
+      "name": "Catalog lists expected bronze, silver, and gold tables",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "passed": 38,
+  "total": 38
+}

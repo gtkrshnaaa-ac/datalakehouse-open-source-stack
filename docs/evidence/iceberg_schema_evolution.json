@@ -1,0 +1,35 @@
+{
+  "added_column": "loyalty_tier",
+  "after_columns": [
+    "customer_id",
+    "name",
+    "city",
+    "created_at",
+    "updated_at",
+    "loyalty_tier"
+  ],
+  "baseline_main_hash": "6d45c74a69d70e18fad5794a67f03a47b1545d33c247e13f814f19863ef1e547",
+  "before_columns": [
+    "customer_id",
+    "name",
+    "city",
+    "created_at",
+    "updated_at"
+  ],
+  "current_loyalty_tier": "gold",
+  "historical_columns": [
+    "customer_id",
+    "name",
+    "city",
+    "created_at",
+    "updated_at"
+  ],
+  "historical_count": 250,
+  "history_branch": "history-schema-evolution",
+  "row_counts": {
+    "populated_loyalty_tier": 1,
+    "total": 250
+  },
+  "table": "lakehouse.sandbox.customers_schema_evolution",
+  "updated_customer": "C0001"
+}

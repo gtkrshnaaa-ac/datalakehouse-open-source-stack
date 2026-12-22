@@ -1,0 +1,76 @@
+{
+  "customer_ltv_summary": [
+    {
+      "lifetime_value": "543002.50",
+      "order_count": 983,
+      "rows": 250
+    }
+  ],
+  "gold_sample": [
+    {
+      "category": "Books",
+      "gross_revenue": "469.35",
+      "order_count": 3,
+      "order_date": "2026-01-01",
+      "units_sold": 9
+    },
+    {
+      "category": "Electronics",
+      "gross_revenue": "622.55",
+      "order_count": 5,
+      "order_date": "2026-01-01",
+      "units_sold": 12
+    },
+    {
+      "category": "Fashion",
+      "gross_revenue": "1400.50",
+      "order_count": 6,
+      "order_date": "2026-01-01",
+      "units_sold": 20
+    },
+    {
+      "category": "Home",
+      "gross_revenue": "2067.50",
+      "order_count": 4,
+      "order_date": "2026-01-01",
+      "units_sold": 25
+    },
+    {
+      "category": "Sports",
+      "gross_revenue": "664.05",
+      "order_count": 3,
+      "order_date": "2026-01-01",
+      "units_sold": 7
+    }
+  ],
+  "gold_summary": [
+    {
+      "gross_revenue": "543002.50",
+      "rows": 520,
+      "units_sold": 7360
+    }
+  ],
+  "server_version": "484",
+  "silver_counts": [
+    {
+      "entity": "customers",
+      "rows": 250
+    },
+    {
+      "entity": "orders_rejected",
+      "rows": 7
+    },
+    {
+      "entity": "orders",
+      "rows": 1600
+    },
+    {
+      "entity": "order_items",
+      "rows": 4001
+    },
+    {
+      "entity": "order_items_rejected",
+      "rows": 5
+    }
+  ]
+}

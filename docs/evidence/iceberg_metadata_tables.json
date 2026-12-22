@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "file_format": "PARQUET",
+      "file_path": "s3://warehouse/gold/daily_category_revenue_2b0d518b-d40d-41e8-9710-53298547b4db/data/order_date_month=2026-01/00000-4-ef35b385-3441-4eb2-bfdf-49712b2cc4cc-0-00003.parquet",
+      "file_size_in_bytes": 2762,
+      "record_count": 153
+    },
+    {
+      "file_format": "PARQUET",
+      "file_path": "s3://warehouse/gold/daily_category_revenue_2b0d518b-d40d-41e8-9710-53298547b4db/data/order_date_month=2026-02/00000-4-ef35b385-3441-4eb2-bfdf-49712b2cc4cc-0-00001.parquet",
+      "file_size_in_bytes": 2680,
+      "record_count": 139
+    },
+    {
+      "file_format": "PARQUET",
+      "file_path": "s3://warehouse/gold/daily_category_revenue_2b0d518b-d40d-41e8-9710-53298547b4db/data/order_date_month=2026-03/00000-4-ef35b385-3441-4eb2-bfdf-49712b2cc4cc-0-00002.parquet",
+      "file_size_in_bytes": 2740,
+      "record_count": 153
+    },
+    {
+      "file_format": "PARQUET",
+      "file_path": "s3://warehouse/gold/daily_category_revenue_2b0d518b-d40d-41e8-9710-53298547b4db/data/order_date_month=2026-04/00000-4-ef35b385-3441-4eb2-bfdf-49712b2cc4cc-0-00004.parquet",
+      "file_size_in_bytes": 2320,
+      "record_count": 75
+    }
+  ],
+  "manifests": [
+    {
+      "added_data_files_count": 4,
+      "existing_data_files_count": 0,
+      "length": 7767,
+      "path": "s3://warehouse/gold/daily_category_revenue_2b0d518b-d40d-41e8-9710-53298547b4db/metadata/e3c64050-ff33-4348-bad1-f8d9a4c2d491-m0.avro"
+    }
+  ],
+  "partitions": [
+    {
+      "file_count": 1,
+      "partition": [
+        672
+      ],
+      "record_count": 153
+    },
+    {
+      "file_count": 1,
+      "partition": [
+        673
+      ],
+      "record_count": 139
+    },
+    {
+      "file_count": 1,
+      "partition": [
+        674
+      ],
+      "record_count": 153
+    },
+    {
+      "file_count": 1,
+      "partition": [
+        675
+      ],
+      "record_count": 75
+    }
+  ],
+  "snapshots": [
+    {
+      "committed_at": "2026-12-22 14:20:36.012 UTC",
+      "operation": "overwrite",
+      "snapshot_id": 3476890589284927827
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "buckets": [
+    "landing",
+    "warehouse"
+  ],
+  "landing_object_count": 7,
+  "landing_sample_keys": [
+    "raw/batch=1/customers.csv",
+    "raw/batch=1/order_items.csv",
+    "raw/batch=1/orders.csv",
+    "raw/batch=2/customers.csv",
+    "raw/batch=2/order_items.csv",
+    "raw/batch=2/orders.csv",
+    "raw/manifest.json"
+  ],
+  "warehouse_extensions": {
+    ".avro": 42,
+    ".json": 22,
+    ".parquet": 36
+  },
+  "warehouse_object_count": 100,
+  "warehouse_sample_keys": [
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/data/00000-2-2ac4e2ca-ea90-4780-8af6-34140243e224-0-00001.parquet",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/data/00000-2-79860265-ec59-4b66-83a7-6e597cf5d22b-0-00001.parquet",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/data/00001-3-2ac4e2ca-ea90-4780-8af6-34140243e224-0-00001.parquet",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/data/00001-3-79860265-ec59-4b66-83a7-6e597cf5d22b-0-00001.parquet",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/00000-29c9db6b-f085-4b88-beae-a665081b0a43.metadata.json",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/00000-99dab246-d172-4fd0-9df4-f2aabe0bda72.metadata.json",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/0c60b0c1-5016-4c71-998d-1ea209cf8295-m0.avro",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/9ae82016-de15-4a73-ad77-893e05520b23-m0.avro",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/snap-2730038867428295686-1-9ae82016-de15-4a73-ad77-893e05520b23.avro",
+    "bronze/customers_raw_fe93ef3b-0dc2-4735-b543-0e453559443f/metadata/snap-6170458659553718526-1-0c60b0c1-5016-4c71-998d-1ea209cf8295.avro",
+    "bronze/order_items_raw_23d380b7-6610-42d5-853e-e6cd413e88cb/data/00000-14-86bd60d1-80fc-4539-9762-d97c3808a611-0-00001.parquet",
+    "bronze/order_items_raw_23d380b7-6610-42d5-853e-e6cd413e88cb/data/00000-14-c1fc5ef0-02b9-4ef5-8d6d-fbc0e28e6512-0-00001.parquet"
+  ],
+  "warehouse_total_bytes": 516936
+}

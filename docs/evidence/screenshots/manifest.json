@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-22T14:22:02.680Z",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "format": "JPEG quality 80",
+  "capture_tool": "Playwright-core 1.65.2 with Chromium in Docker",
+  "summary": {
+    "expected": 10,
+    "present": 10,
+    "failed": 0
+  },
+  "screenshots": [
+    {
+      "file": "01-seaweedfs-warehouse-buckets.jpg",
+      "description": "SeaweedFS Filer UI showing warehouse bucket namespaces bronze, gold, sandbox, and silver.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 38644,
+      "captured_at": "2026-12-22T14:21:27.057Z",
+      "sha256": "f14a369546a5067b79937641150a5daacbd1402cd9012109297dd4b9b7749b53"
+    },
+    {
+      "file": "02-seaweedfs-iceberg-metadata.jpg",
+      "description": "SeaweedFS Filer UI showing physical Iceberg metadata files for the gold daily category revenue table.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 71719,
+      "captured_at": "2026-12-22T14:21:27.910Z",
+      "sha256": "b711087cc70a7a9544d07f553102381c3fdfb2b435606f1dcf34ae95c14c22b7"
+    },
+    {
+      "file": "03-nessie-tables.jpg",
+      "description": "Nessie UI showing catalog namespaces and tables on the main branch.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 28991,
+      "captured_at": "2026-12-22T14:21:30.646Z",
+      "sha256": "1e3c9204b00a571c1cde87c14d61fd79be2c75704a6aaaf73145b8ac8b7900aa"
+    },
+    {
+      "file": "04-nessie-commit-history.jpg",
+      "description": "Nessie UI commit history showing branch merge and table commits.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 119197,
+      "captured_at": "2026-12-22T14:21:32.514Z",
+      "sha256": "874502082ab204578650187b675f184395f5b0626be572bc5c3a049561ad155a"
+    },
+    {
+      "file": "05-dagster-asset-lineage.jpg",
+      "description": "Dagster global asset lineage showing landing, bronze, silver, gold, and audit asset groups.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 101043,
+      "captured_at": "2026-12-22T14:21:39.653Z",
+      "sha256": "5e51f571706433d77c5288f8881c7c92c3986212649d7c9d2116dd98467617f4"
+    },
+    {
+      "file": "06-dagster-run-details.jpg",
+      "description": "Dagster run details for the latest successful materialization run.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 175059,
+      "captured_at": "2026-12-22T14:21:45.602Z",
+      "sha256": "2b150d86b28269dd2ca4c2e9e256b6ca7d9cac4b7d90ec09f00ee0783a512dff"
+    },
+    {
+      "file": "07-trino-silver-query.jpg",
+      "description": "Trino Web UI query details for silver layer row counts.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 96376,
+      "captured_at": "2026-12-22T14:21:52.816Z",
+      "sha256": "e9a2681b6ed2cd6e5e144a58f9555fb54f3a0004bb9d6840080691aca5e8a45c"
+    },
+    {
+      "file": "08-trino-gold-revenue.jpg",
+      "description": "Trino Web UI query details for gold daily category revenue.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 96320,
+      "captured_at": "2026-12-22T14:21:56.064Z",
+      "sha256": "470691ca9f8c95854a7431d0f7a6dedf988877742a32cbedeaebc455418fc2f8"
+    },
+    {
+      "file": "09-trino-iceberg-files.jpg",
+      "description": "Trino Web UI query details for Iceberg $files metadata.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 96174,
+      "captured_at": "2026-12-22T14:21:59.009Z",
+      "sha256": "e88495149fc56f34272756c1d01f97bb383937548457fd57ffc580e6fbafae0a"
+    },
+    {
+      "file": "10-trino-branch-merge.jpg",
+      "description": "Trino Web UI query details for the merged branch demo table.",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 96304,
+      "captured_at": "2026-12-22T14:22:01.936Z",
+      "sha256": "034415bd6aee60bcee871c59ded8b67cf3952629a4b3e9bc201f80f516ec5439"
+    }
+  ]
+}

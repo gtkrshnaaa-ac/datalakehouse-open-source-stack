@@ -164,7 +164,7 @@ services:
     user: "1000:1000"
     working_dir: /workspace
     environment:
-      HOME: /home/pwuser
+      HOME: /tmp
       TRINO_URL: http://trino:8080
       DAGSTER_URL: http://dagster:3000
       NESSIE_URL: http://nessie:19120

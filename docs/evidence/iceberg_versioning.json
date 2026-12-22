@@ -1,0 +1,17 @@
+{
+  "baseline_main_hash": "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3",
+  "historical_branch_count": 1,
+  "historical_branch_note": "baseline",
+  "history_branch": "history-baseline",
+  "main_note_after_rollback": "baseline",
+  "rolled_back_main_ref": {
+    "hash": "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3",
+    "name": "main",
+    "type": "BRANCH"
+  },
+  "spark_note_after_trino_update": "updated",
+  "spark_version": "3.5.10",
+  "table": "lakehouse.sandbox.version_demo",
+  "trino_note_after_update": "updated",
+  "updated_main_hash": "d45b35b26d60ac884257404a73e67c5a02bffa37009640f5205e9a57b46e6c4c"
+}

@@ -1,0 +1,681 @@
+{
+  "branch": "feature-price-correction",
+  "branch_count_after_branch_write": 2,
+  "branch_created": {
+    "hash": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+    "name": "feature-price-correction",
+    "type": "BRANCH"
+  },
+  "branch_hash_before_merge": "ccb8eb91dd754ce5a2f13ad53daeae758c5b3f80241578f337bf6db8bb7dec5f",
+  "main_count_after_merge": 2,
+  "main_count_before_branch_write": 1,
+  "main_count_while_branch_exists": 1,
+  "main_hash_before": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+  "main_history_after_merge": [
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:21:05.720968043Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:21:05.720968043Z",
+        "committer": "",
+        "hash": "8730c70b035c0917ae8d1983c8e1068e9b937633b249611bdbbc2ca311f06597",
+        "message": "merge feature-price-correction into main",
+        "parentCommitHashes": [
+          "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+          "ccb8eb91dd754ce5a2f13ad53daeae758c5b3f80241578f337bf6db8bb7dec5f"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:21:04.069989177Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:21:04.069989177Z",
+        "committer": "",
+        "hash": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+        "message": "Update ICEBERG_TABLE sandbox.branch_demo",
+        "parentCommitHashes": [
+          "63aa30bd0679fe7515e88e160a1d20671c1a290eb059e195cc35f2eb0d0a77e3"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "63aa30bd0679fe7515e88e160a1d20671c1a290eb059e195cc35f2eb0d0a77e3"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:21:03.927102443Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:21:03.927102443Z",
+        "committer": "",
+        "hash": "63aa30bd0679fe7515e88e160a1d20671c1a290eb059e195cc35f2eb0d0a77e3",
+        "message": "Create ICEBERG_TABLE sandbox.branch_demo",
+        "parentCommitHashes": [
+          "eea77bf05bb7684211531f6307727eadabdda04ad75021b9f20f11990555cdec"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "eea77bf05bb7684211531f6307727eadabdda04ad75021b9f20f11990555cdec"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:59.680046969Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:59.680046969Z",
+        "committer": "",
+        "hash": "eea77bf05bb7684211531f6307727eadabdda04ad75021b9f20f11990555cdec",
+        "message": "Update ICEBERG_TABLE sandbox.customers_schema_evolution",
+        "parentCommitHashes": [
+          "4812038ed9952ebf597d418eb358dc4566bd70f1c4a0feb2651695cfb7d31c95"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "4812038ed9952ebf597d418eb358dc4566bd70f1c4a0feb2651695cfb7d31c95"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:58.672978122Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:58.672978122Z",
+        "committer": "",
+        "hash": "4812038ed9952ebf597d418eb358dc4566bd70f1c4a0feb2651695cfb7d31c95",
+        "message": "Update ICEBERG_TABLE sandbox.customers_schema_evolution",
+        "parentCommitHashes": [
+          "6d45c74a69d70e18fad5794a67f03a47b1545d33c247e13f814f19863ef1e547"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "6d45c74a69d70e18fad5794a67f03a47b1545d33c247e13f814f19863ef1e547"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:58.531974577Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:58.531974577Z",
+        "committer": "",
+        "hash": "6d45c74a69d70e18fad5794a67f03a47b1545d33c247e13f814f19863ef1e547",
+        "message": "Create ICEBERG_TABLE sandbox.customers_schema_evolution",
+        "parentCommitHashes": [
+          "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:52.145412738Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:52.145412738Z",
+        "committer": "",
+        "hash": "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3",
+        "message": "Update ICEBERG_TABLE sandbox.version_demo",
+        "parentCommitHashes": [
+          "7de6b8175679bf0527295bd7d21d20a0315ea0bb99b2a144fb02ad1354bb7fed"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "7de6b8175679bf0527295bd7d21d20a0315ea0bb99b2a144fb02ad1354bb7fed"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:49.652830574Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:49.652830574Z",
+        "committer": "",
+        "hash": "7de6b8175679bf0527295bd7d21d20a0315ea0bb99b2a144fb02ad1354bb7fed",
+        "message": "Create ICEBERG_TABLE sandbox.version_demo",
+        "parentCommitHashes": [
+          "6644c2d91de1f70bb684875c54d1d89559c52302f56204bc3544b05e7d4abb83"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "6644c2d91de1f70bb684875c54d1d89559c52302f56204bc3544b05e7d4abb83"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:37.413367897Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:37.413367897Z",
+        "committer": "",
+        "hash": "6644c2d91de1f70bb684875c54d1d89559c52302f56204bc3544b05e7d4abb83",
+        "message": "Update ICEBERG_TABLE gold.customer_lifetime_value",
+        "parentCommitHashes": [
+          "b82fdedd886e351457efd292a9aa0b97483c969e95d42a5a02f9a04b47873c70"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "b82fdedd886e351457efd292a9aa0b97483c969e95d42a5a02f9a04b47873c70"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:36.088144637Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:36.088144637Z",
+        "committer": "",
+        "hash": "b82fdedd886e351457efd292a9aa0b97483c969e95d42a5a02f9a04b47873c70",
+        "message": "Update ICEBERG_TABLE gold.daily_category_revenue",
+        "parentCommitHashes": [
+          "0757f2f444877e5ae8f94c03676f7128d66bee53bd20899124101d5e893ce915"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "0757f2f444877e5ae8f94c03676f7128d66bee53bd20899124101d5e893ce915"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:24.892680075Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:24.892680075Z",
+        "committer": "",
+        "hash": "0757f2f444877e5ae8f94c03676f7128d66bee53bd20899124101d5e893ce915",
+        "message": "Update ICEBERG_TABLE silver.order_items",
+        "parentCommitHashes": [
+          "820311f8c17fd8ea159481fcd49eb264506f042947b92e6b337e01293ed0a3d3"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "820311f8c17fd8ea159481fcd49eb264506f042947b92e6b337e01293ed0a3d3"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:23.617231692Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:23.617231692Z",
+        "committer": "",
+        "hash": "820311f8c17fd8ea159481fcd49eb264506f042947b92e6b337e01293ed0a3d3",
+        "message": "Update ICEBERG_TABLE silver.order_items_rejected",
+        "parentCommitHashes": [
+          "91edf13285311e35ae1e390cb0ac13c436ab7674cf4a6cf0e61c5de634a9181a"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "91edf13285311e35ae1e390cb0ac13c436ab7674cf4a6cf0e61c5de634a9181a"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:21.503626349Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:21.503626349Z",
+        "committer": "",
+        "hash": "91edf13285311e35ae1e390cb0ac13c436ab7674cf4a6cf0e61c5de634a9181a",
+        "message": "Update ICEBERG_TABLE silver.orders",
+        "parentCommitHashes": [
+          "f51543b9fb76c0be916c4d29db97bb185c31b49e0a0a76a1c61fa834228bc519"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "f51543b9fb76c0be916c4d29db97bb185c31b49e0a0a76a1c61fa834228bc519"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:19.298854614Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:19.298854614Z",
+        "committer": "",
+        "hash": "f51543b9fb76c0be916c4d29db97bb185c31b49e0a0a76a1c61fa834228bc519",
+        "message": "Update ICEBERG_TABLE silver.orders_rejected",
+        "parentCommitHashes": [
+          "303c40a1c7f73692d82f1f3157cf9bd34e8be461834b35a321249574ad7db90a"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "303c40a1c7f73692d82f1f3157cf9bd34e8be461834b35a321249574ad7db90a"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:17.225777416Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:17.225777416Z",
+        "committer": "",
+        "hash": "303c40a1c7f73692d82f1f3157cf9bd34e8be461834b35a321249574ad7db90a",
+        "message": "Update ICEBERG_TABLE silver.customers",
+        "parentCommitHashes": [
+          "1e219fa29b48c1504b0249a611e2eb397d9d2e8ed0a548c5fdf786d6d9816b21"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "1e219fa29b48c1504b0249a611e2eb397d9d2e8ed0a548c5fdf786d6d9816b21"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:05.332554056Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:05.332554056Z",
+        "committer": "",
+        "hash": "1e219fa29b48c1504b0249a611e2eb397d9d2e8ed0a548c5fdf786d6d9816b21",
+        "message": "Update ICEBERG_TABLE bronze.order_items_raw",
+        "parentCommitHashes": [
+          "bc6f5cda058e60e3aeeef961ac2bd2d08240e81d03e91c221cfc69e0a171d6a0"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "bc6f5cda058e60e3aeeef961ac2bd2d08240e81d03e91c221cfc69e0a171d6a0"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:04.367014666Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:04.367014666Z",
+        "committer": "",
+        "hash": "bc6f5cda058e60e3aeeef961ac2bd2d08240e81d03e91c221cfc69e0a171d6a0",
+        "message": "Update ICEBERG_TABLE bronze.orders_raw",
+        "parentCommitHashes": [
+          "e2e9452de5702e633cdc36484ad03d2897fd46613cb1a92159dfee07914e1f12"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "e2e9452de5702e633cdc36484ad03d2897fd46613cb1a92159dfee07914e1f12"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:20:02.737204647Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:20:02.737204647Z",
+        "committer": "",
+        "hash": "e2e9452de5702e633cdc36484ad03d2897fd46613cb1a92159dfee07914e1f12",
+        "message": "Update ICEBERG_TABLE bronze.customers_raw",
+        "parentCommitHashes": [
+          "decb9e579644939faa8a31ad5e08cab6e8706dd7fa080e54b8e3d5d1ca2541f7"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "decb9e579644939faa8a31ad5e08cab6e8706dd7fa080e54b8e3d5d1ca2541f7"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:37.389672636Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:37.389672636Z",
+        "committer": "",
+        "hash": "decb9e579644939faa8a31ad5e08cab6e8706dd7fa080e54b8e3d5d1ca2541f7",
+        "message": "Create ICEBERG_TABLE gold.customer_lifetime_value",
+        "parentCommitHashes": [
+          "a776cf9cb2b7d6c35959484f5c882f1a0a123bdeaf09f42224fa2c52570c1bdf"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "a776cf9cb2b7d6c35959484f5c882f1a0a123bdeaf09f42224fa2c52570c1bdf"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:35.859190058Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:35.859190058Z",
+        "committer": "",
+        "hash": "a776cf9cb2b7d6c35959484f5c882f1a0a123bdeaf09f42224fa2c52570c1bdf",
+        "message": "Create ICEBERG_TABLE gold.daily_category_revenue",
+        "parentCommitHashes": [
+          "c4992b77640e655c24df23bf4d9f97ed52f5b706b943991c4d267d237a5bc8fd"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "c4992b77640e655c24df23bf4d9f97ed52f5b706b943991c4d267d237a5bc8fd"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:24.264193786Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:24.264193786Z",
+        "committer": "",
+        "hash": "c4992b77640e655c24df23bf4d9f97ed52f5b706b943991c4d267d237a5bc8fd",
+        "message": "Create ICEBERG_TABLE silver.order_items",
+        "parentCommitHashes": [
+          "7d850d38c621589535e45ea92c00d4dd6836f179ace46200f3997a3aa0a316e3"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "7d850d38c621589535e45ea92c00d4dd6836f179ace46200f3997a3aa0a316e3"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:22.869496309Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:22.869496309Z",
+        "committer": "",
+        "hash": "7d850d38c621589535e45ea92c00d4dd6836f179ace46200f3997a3aa0a316e3",
+        "message": "Create ICEBERG_TABLE silver.order_items_rejected",
+        "parentCommitHashes": [
+          "10ad82c305df6efc669bea1a8fde06083ef8fa64e5776b5ad6457afee0d46e1f"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "10ad82c305df6efc669bea1a8fde06083ef8fa64e5776b5ad6457afee0d46e1f"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:20.697263022Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:20.697263022Z",
+        "committer": "",
+        "hash": "10ad82c305df6efc669bea1a8fde06083ef8fa64e5776b5ad6457afee0d46e1f",
+        "message": "Update ICEBERG_TABLE silver.orders",
+        "parentCommitHashes": [
+          "4953a6218640e1d47524926164c48895be7441f46e75457d656f3a9a6637b2fd"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "4953a6218640e1d47524926164c48895be7441f46e75457d656f3a9a6637b2fd"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:19.015469912Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:19.015469912Z",
+        "committer": "",
+        "hash": "4953a6218640e1d47524926164c48895be7441f46e75457d656f3a9a6637b2fd",
+        "message": "Create ICEBERG_TABLE silver.orders",
+        "parentCommitHashes": [
+          "e991a821b7b330a2bc7f96188cdf0b9d9ac0ee8fef739774eb61843ef387cc14"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "e991a821b7b330a2bc7f96188cdf0b9d9ac0ee8fef739774eb61843ef387cc14"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:18.859970285Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:18.859970285Z",
+        "committer": "",
+        "hash": "e991a821b7b330a2bc7f96188cdf0b9d9ac0ee8fef739774eb61843ef387cc14",
+        "message": "Create ICEBERG_TABLE silver.orders_rejected",
+        "parentCommitHashes": [
+          "29e11f96c1c54e37b61154f9e03cd0d708310c1960a12dd5a2583150d22e6a97"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "29e11f96c1c54e37b61154f9e03cd0d708310c1960a12dd5a2583150d22e6a97"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:16.640338762Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:16.640338762Z",
+        "committer": "",
+        "hash": "29e11f96c1c54e37b61154f9e03cd0d708310c1960a12dd5a2583150d22e6a97",
+        "message": "Update ICEBERG_TABLE silver.customers",
+        "parentCommitHashes": [
+          "2ad1dc59a67c98ca628a86e1b01142dcfcb9dfc6d2a5b24cbcd3b0b5054357ff"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "2ad1dc59a67c98ca628a86e1b01142dcfcb9dfc6d2a5b24cbcd3b0b5054357ff"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:11.798393272Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:11.798393272Z",
+        "committer": "",
+        "hash": "2ad1dc59a67c98ca628a86e1b01142dcfcb9dfc6d2a5b24cbcd3b0b5054357ff",
+        "message": "Create ICEBERG_TABLE silver.customers",
+        "parentCommitHashes": [
+          "652b259143329cd31a4656a92c226a2b1063bc4579ac1ba20017acddd4c99940"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "652b259143329cd31a4656a92c226a2b1063bc4579ac1ba20017acddd4c99940"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:06.367501583Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:06.367501583Z",
+        "committer": "",
+        "hash": "652b259143329cd31a4656a92c226a2b1063bc4579ac1ba20017acddd4c99940",
+        "message": "Create ICEBERG_TABLE bronze.order_items_raw",
+        "parentCommitHashes": [
+          "af32f05efee8c834339844de7698b1928e7bd9bf5f209d188bd583fab0d93186"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "af32f05efee8c834339844de7698b1928e7bd9bf5f209d188bd583fab0d93186"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:05.354067194Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:05.354067194Z",
+        "committer": "",
+        "hash": "af32f05efee8c834339844de7698b1928e7bd9bf5f209d188bd583fab0d93186",
+        "message": "Create ICEBERG_TABLE bronze.orders_raw",
+        "parentCommitHashes": [
+          "1e18ff731396bfa153ab1cf760b99ac2ddc3bab4d22840a7090d1efcf1b809d8"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "1e18ff731396bfa153ab1cf760b99ac2ddc3bab4d22840a7090d1efcf1b809d8"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:19:03.568247611Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:19:03.568247611Z",
+        "committer": "",
+        "hash": "1e18ff731396bfa153ab1cf760b99ac2ddc3bab4d22840a7090d1efcf1b809d8",
+        "message": "Create ICEBERG_TABLE bronze.customers_raw",
+        "parentCommitHashes": [
+          "e5e6f1ddcabf1bb5dfdb51fadaab958e71e60f09677f3c543af2e7a314c5d7b9"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "e5e6f1ddcabf1bb5dfdb51fadaab958e71e60f09677f3c543af2e7a314c5d7b9"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:18:57.658926113Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:18:57.658926113Z",
+        "committer": "",
+        "hash": "e5e6f1ddcabf1bb5dfdb51fadaab958e71e60f09677f3c543af2e7a314c5d7b9",
+        "message": "update namespace sandbox",
+        "parentCommitHashes": [
+          "edd2716b2256a61c5b35415397fd271a4604b17895f4e93c65adfe2e2d3bb3fd"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "edd2716b2256a61c5b35415397fd271a4604b17895f4e93c65adfe2e2d3bb3fd"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:18:57.619469099Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:18:57.619469099Z",
+        "committer": "",
+        "hash": "edd2716b2256a61c5b35415397fd271a4604b17895f4e93c65adfe2e2d3bb3fd",
+        "message": "update namespace gold",
+        "parentCommitHashes": [
+          "9849f41c5e84a9d9b16d3772cb194b4960b8d25976b2fd1321eb5ef6c659c0a7"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "9849f41c5e84a9d9b16d3772cb194b4960b8d25976b2fd1321eb5ef6c659c0a7"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:18:57.594548229Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:18:57.594548229Z",
+        "committer": "",
+        "hash": "9849f41c5e84a9d9b16d3772cb194b4960b8d25976b2fd1321eb5ef6c659c0a7",
+        "message": "update namespace silver",
+        "parentCommitHashes": [
+          "bbea92e3d68356ac33a007418ca709608eaf7e5a31b6ee64509f8af5422682a8"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "bbea92e3d68356ac33a007418ca709608eaf7e5a31b6ee64509f8af5422682a8"
+    },
+    {
+      "commitMeta": {
+        "allSignedOffBy": [],
+        "authorTime": "2026-12-22T14:18:56.959456428Z",
+        "authors": [
+          ""
+        ],
+        "commitTime": "2026-12-22T14:18:56.959456428Z",
+        "committer": "",
+        "hash": "bbea92e3d68356ac33a007418ca709608eaf7e5a31b6ee64509f8af5422682a8",
+        "message": "update namespace bronze",
+        "parentCommitHashes": [
+          "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d"
+        ]
+      },
+      "operations": null,
+      "parentCommitHash": "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d"
+    }
+  ],
+  "main_rows_after_merge": [
+    {
+      "id": 1,
+      "note": "main baseline"
+    },
+    {
+      "id": 2,
+      "note": "branch only"
+    }
+  ],
+  "merge_result": {
+    "commonAncestor": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+    "details": [
+      {
+        "key": {
+          "elements": [
+            "sandbox",
+            "branch_demo"
+          ]
+        },
+        "mergeBehavior": "NORMAL"
+      }
+    ],
+    "effectiveTargetHash": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+    "expectedHash": "411556ada56bb69c2db7364e8b1fce53f384e1532b57d22fc21fea6049e199a4",
+    "resultantTargetHash": "8730c70b035c0917ae8d1983c8e1068e9b937633b249611bdbbc2ca311f06597",
+    "targetBranch": "main",
+    "wasApplied": true,
+    "wasSuccessful": true
+  },
+  "references_after_merge": [
+    {
+      "hash": "ccb8eb91dd754ce5a2f13ad53daeae758c5b3f80241578f337bf6db8bb7dec5f",
+      "name": "feature-price-correction",
+      "type": "BRANCH"
+    },
+    {
+      "hash": "530a1038c8b3e336dc46778f0ab5d3e7d7fdf8f6c221db916b50b7699508c3c3",
+      "name": "history-baseline",
+      "type": "BRANCH"
+    },
+    {
+      "hash": "6d45c74a69d70e18fad5794a67f03a47b1545d33c247e13f814f19863ef1e547",
+      "name": "history-schema-evolution",
+      "type": "BRANCH"
+    },
+    {
+      "hash": "8730c70b035c0917ae8d1983c8e1068e9b937633b249611bdbbc2ca311f06597",
+      "name": "main",
+      "type": "BRANCH"
+    }
+  ]
+}
