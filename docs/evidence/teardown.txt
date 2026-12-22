@@ -1,0 +1,27 @@
+# Teardown Verification
+
+Generated at: 2026-12-22T14:22:47Z
+
+## Cleanup output
+[*] Removing project containers, networks, volumes, local images, and build cache
+[*] Removing generated runtime configuration and credentials
+[OK] project resources removed; no dlh15 containers, volumes, networks, or images remain
+
+## Residue checks
+containers: none
+images: none
+volumes: none
+networks: none
+
+## Docker disk usage after teardown
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          4         0         6.649GB   6.649GB (99%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     0         0         0B        0B
+
+## Retained upstream base images
+chrislusf/seaweedfs:4.59	1.13GB
+ghcr.io/projectnessie/nessie:0.110.2	1.07GB
+trinodb/trino:484	2.59GB
+apache/spark:3.5.10-scala2.12-java17-python3-ubuntu	1.86GB

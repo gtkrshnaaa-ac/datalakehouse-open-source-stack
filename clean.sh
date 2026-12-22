@@ -25,8 +25,9 @@ if [[ "${force}" != true ]]; then
     fi
 fi
 
-echo "[*] Removing project containers, networks, volumes, and local images"
+echo "[*] Removing project containers, networks, volumes, local images, and build cache"
 docker compose --profile tools down --remove-orphans --volumes --rmi local >/dev/null 2>&1 || true
+docker builder prune -af >/dev/null 2>&1 || true
 
 echo "[*] Removing generated runtime configuration and credentials"
 rm -rf runtime .env

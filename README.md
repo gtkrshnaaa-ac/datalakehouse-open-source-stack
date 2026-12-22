@@ -4,15 +4,17 @@
 **Program:** Magister Teknologi Informasi, Universitas Teknologi Digital Indonesia<br>
 **Author:** gtkrshnaaa<br>
 **Repository:** https://github.com/gtkrshnaaa-ac/datalakehouse-open-source-stack<br>
-**Document status:** Specification baseline (v0.2). PRD and README are published first with software deep-dive specifications; source scaffolding and verification evidence follow in the next milestone.
+**Document status:** Implemented and verified (v1.0). The containerized stack runs end to end. The independent verification suite passes 38 of 38 checks, and 10 of 10 browser screenshots pass dimension, size, and SHA-256 manifest validation.
 
 ## Abstract
 
 The week 15 assignment asks which free and open-source software would be used to build a data lakehouse, and requires either a single software that covers every lakehouse component or several software components whose relationships are clearly understood. This repository answers that question with a defensible multi-software design and a reproducible containerized laboratory plan.
 
-The selected stack is **SeaweedFS** for object storage, **Apache Iceberg** for the open table format, **Project Nessie** for the Iceberg REST catalog and Git-like branching, **Apache Spark** for batch ETL, **Trino** for interactive SQL, and **Dagster** for orchestration. Every component is licensed under Apache-2.0, pinned to a live-verified release, and connected through open protocols: the S3 API, the Iceberg REST Catalog API, and the Iceberg table specification. The repository will demonstrate raw-to-gold pipelines, ACID snapshots, time travel, schema evolution, branch isolation and merge, cross-engine reads and writes, automated verification, and browser-captured evidence.
+The selected stack is **SeaweedFS** for object storage, **Apache Iceberg** for the open table format, **Project Nessie** for the Iceberg REST catalog and Git-like branching, **Apache Spark** for batch ETL, **Trino** for interactive SQL, and **Dagster** for orchestration. Every component is licensed under Apache-2.0, pinned to a live-verified release, and connected through open protocols: the S3 API, the Iceberg REST Catalog API, and the Iceberg table specification.
 
-This document is the specification baseline for presentation in week 15. It defines the answer, the component relationships, the architecture, the proof-of-work plan, and the repository roadmap. Revision v0.2 adds per-software deep dives covering internal components, functions, strengths, weaknesses, configuration choices, integration contracts, alternatives, and defense notes. Implementation status is stated explicitly, and no verification result is claimed before the tests execute.
+The implemented laboratory generates a deterministic two-batch e-commerce dataset and materializes 520 gold revenue rows and 250 customer lifetime value rows. The verification suite reports 38 of 38 checks passing, including row-by-row agreement with an independent Python reference, ACID commit and Nessie reference versioning, rollback, schema evolution, hidden month partitioning, cross-engine Spark and Trino consistency, Nessie branch isolation and merge, and SHA-256 landing manifests. Ten 1920x1080 browser screenshots document SeaweedFS, Nessie, Dagster, and Trino evidence.
+
+This document is the final implementation report for week 15. It contains the assignment answer, six inside-out software deep dives, integration contracts, observed results, verification evidence, limitations, and reproduction instructions. All reported values were produced by executed tests inside Docker.
 
 ## Table of Contents
 
@@ -30,11 +32,11 @@ This document is the specification baseline for presentation in week 15. It defi
   - [3.9 Alternatives Comparison Matrix](#39-alternatives-comparison-matrix)
   - [3.10 Presentation Defense Notes](#310-presentation-defense-notes)
 - [4. Architecture at a Glance](#4-architecture-at-a-glance)
-- [5. What the Laboratory Will Prove](#5-what-the-laboratory-will-prove)
+- [5. What the Laboratory Proves and Observed Results](#5-what-the-laboratory-proves-and-observed-results)
 - [6. Product Requirements Summary](#6-product-requirements-summary)
-- [7. Repository Status and Roadmap](#7-repository-status-and-roadmap)
-- [8. Planned Repository Structure](#8-planned-repository-structure)
-- [9. Planned Reproduction Interface](#9-planned-reproduction-interface)
+- [7. Implementation Status and Task History](#7-implementation-status-and-task-history)
+- [8. Repository Structure](#8-repository-structure)
+- [9. Reproduction Interface](#9-reproduction-interface)
 - [10. Scope and Limitations](#10-scope-and-limitations)
 - [11. References](#11-references)
 
@@ -55,7 +57,7 @@ The direct answer is a **six-software open-source stack**:
 | Catalog and versioning | Project Nessie 0.110.2 | Apache-2.0 | Exposes an Iceberg REST Catalog, registers namespaces and tables, and adds Git-like branches, commits, and merges |
 | Batch compute | Apache Spark 3.5.10 | Apache-2.0 | Runs PySpark jobs that ingest raw files and produce bronze, silver, and gold Iceberg tables |
 | Interactive query engine | Trino 484 | Apache-2.0 | Queries the same Iceberg tables through SQL and proves multi-engine interoperability |
-| Orchestration | Dagster 1.13.35 | Apache-2.0 | Materializes pipeline assets in dependency order and records lineage and run evidence |
+| Orchestration | Dagster 1.13.29 | Apache-2.0 | Materializes pipeline assets in dependency order and records lineage and run evidence |
 
 The design deliberately separates storage, table semantics, catalog state, compute, query, and orchestration. Each layer can be replaced independently, and every boundary between layers uses an open interface rather than a vendor-specific integration.
 
@@ -73,7 +75,7 @@ A single software option was evaluated first, because the assignment explicitly 
 | SeaweedFS alone | Rejected | Object storage only; no table semantics, catalog, or query engine |
 | Trino alone | Rejected | Query engine only; no storage, ingestion, table management, or orchestration |
 
-The honest engineering answer is that no single open-source project covers all lakehouse layers with production maturity while preserving open storage and open table formats. A composable stack is therefore used. The detailed comparison, including rejected alternatives for each layer, will live in `docs/software-selection.md` after source scaffolding. The product requirements are already captured in [`PRD.md`](PRD.md).
+The honest engineering answer is that no single open-source project covers all lakehouse layers with production maturity while preserving open storage and open table formats. A composable stack is therefore used. The detailed comparison, including rejected alternatives for each layer, is documented in section 3.9 and in [`docs/software-selection.md`](docs/software-selection.md). The product requirements are captured in [`PRD.md`](PRD.md).
 
 A secondary practical finding from live registry checks on 2026-12-22: MinIO is often listed as the default local S3 service, but its public container image was not pullable from Docker Hub (404) or Quay (401), and its latest GitHub release was dated October 2025. SeaweedFS 4.59 was selected instead because it is actively maintained, Apache-2.0 licensed, and provides an S3 gateway plus a filer UI suitable for evidence capture.
 
@@ -122,7 +124,7 @@ What breaks when one component is removed:
 | Project Nessie 0.110.2 | Java on Quarkus | Transactional catalog with Git-like references, commits, and merges | Nessie server, Iceberg REST Catalog endpoint, version store, reference and content model, warehouse and credential service, web UI, GC | Single container on 19120 with `main` branch and feature branch proof; in-memory version store in lab | Iceberg REST Catalog, branch isolation, multi-table atomic commits, no data copying, Apache-2.0 |
 | Apache Spark 3.5.10 | Scala and JVM with Python API through PySpark | Distributed batch compute engine using driver, executors, DAG scheduling, and Catalyst/Tungsten SQL execution | Driver, executors, DAG scheduler, task scheduler, shuffle manager, block manager, Catalyst optimizer, Tungsten, DataFrame and SQL APIs, DataSource V2, Spark UI | Runs in local mode inside the Dagster pipeline container with capacity derived from container limits | Mature batch ETL, SQL and DataFrame transformations, native Iceberg Spark runtime, MERGE and DDL support |
 | Trino 484 | Java | Distributed SQL query engine with coordinator, workers, and pluggable connectors | Coordinator, workers, connector SPI, Iceberg connector, native S3 file system, query planner and optimizer, resource groups, Web UI, JDBC and CLI clients | Single-node coordinator container on 8080 with `lakehouse` Iceberg catalog pointing to Nessie and SeaweedFS | Fast interactive SQL, second engine for interoperability proof, Iceberg REST catalog, metadata tables and time travel SQL |
-| Dagster 1.13.35 | Python | Asset-centric orchestrator with web UI, daemon, and instance metadata store | Definitions and code location, software-defined assets, asset checks, resources, I/O managers, Dagster instance, webserver, daemon, run launchers, CLI | Single development container on 3000 using `dagster dev`, SQLite instance storage, executes PySpark assets in-process | Asset graph maps directly to bronze, silver, and gold tables; strong local UI and lineage evidence; Apache-2.0 |
+| Dagster 1.13.29 | Python | Asset-centric orchestrator with web UI, daemon, and instance metadata store | Definitions and code location, software-defined assets, asset checks, resources, I/O managers, Dagster instance, webserver, daemon, run launchers, CLI | Single development container on 3000 using `dagster dev`, SQLite instance storage, executes PySpark assets in-process | Asset graph maps directly to bronze, silver, and gold tables; strong local UI and lineage evidence; Apache-2.0 |
 
 ### 3.2 SeaweedFS Deep Dive
 
@@ -193,14 +195,14 @@ What breaks when one component is removed:
 
 | Feature | Mechanism | How the lab proves it |
 | --- | --- | --- |
-| ACID commits and snapshot isolation | Immutable files plus atomic catalog pointer swap with optimistic retry | Query two snapshots and confirm old and new values independently |
-| Schema evolution | Columns tracked by stable field IDs, not by position; ADD, DROP, RENAME, and reorder operations do not rewrite data files | Add a column, verify old snapshots return null and new snapshots populate values |
-| Hidden partitioning | Partition specs use transforms on source columns: identity, bucket, truncate, year, month, day, hour, void | `gold.daily_category_revenue` partitioned by `month(order_date)`; inspect `$partitions` and `$files` |
+| ACID commits and snapshot isolation | Immutable files plus atomic catalog pointer swap with optimistic retry | Trino UPDATE advances the Nessie commit; Spark reads the committed state; Iceberg snapshot metadata is inspected |
+| Schema evolution | Columns tracked by stable field IDs, not by position; ADD, DROP, RENAME, and reorder operations do not rewrite data files | `ALTER TABLE ADD COLUMN loyalty_tier` updates current schema, old rows return null, new value populates C0001, and the historical Nessie branch keeps the old schema |
+| Hidden partitioning | Partition specs use transforms on source columns: identity, bucket, truncate, year, month, day, hour, void | `gold.daily_category_revenue` partitioned by `month(order_date)`; `$partitions` shows 4 month partitions and `$files` shows 4 Parquet files |
 | Partition evolution | New partition spec applies to new writes; old files keep old spec and remain readable | Documented design capability; optional extension test |
-| Time travel | Query by snapshot ID or timestamp through Spark and Trino syntax | Query snapshot before and after MERGE and compare values |
-| Rollback | Set table pointer back to a valid earlier snapshot | Rollback on scratch table and verify restored state |
-| Metadata tables | Expose snapshots, manifests, files, partitions, refs, history, and entries as SQL tables | Trino queries `$snapshots`, `$files`, `$partitions`, `$manifests` |
-| Row-level changes | `table_changes` table function in Trino; MERGE, UPDATE, DELETE support | Optional evidence query; note Trino `table_changes` limitation with delete files |
+| Time travel and history | Iceberg snapshot IDs and timestamps on catalogs with full snapshot history; in this Nessie REST stack, Nessie commits and references are the history mechanism | Historical branch `history-baseline` returns baseline while main returns updated; branch isolation and rollback verified |
+| Rollback | Set table pointer back to an earlier snapshot or reassign a Nessie branch to an earlier commit | Nessie `PUT` reassigns main from updated commit to baseline commit; Trino reads restored baseline value |
+| Metadata tables | Expose snapshots, manifests, files, partitions, refs, history, and entries as SQL tables | Trino queries `$snapshots`, `$files`, `$partitions`, `$manifests`; 520 revenue rows, 4 files, 4 month partitions observed |
+| Row-level changes | `table_changes` table function in Trino; MERGE, UPDATE, DELETE support | Trino UPDATE on version demo table; evidence records new commit and changed value |
 | Sort orders and statistics | Optional sorted write layout and column statistics | Gold tables rely on partition pruning; `ANALYZE` may be used for join statistics |
 
 **Strengths.**
@@ -273,7 +275,17 @@ What breaks when one component is removed:
 
 **Why not Hive Metastore, Apache Polaris, Lakekeeper, or a Hadoop catalog.** Hive Metastore is mature and widely supported, but it stores table and partition metadata in a relational schema without Git-like branches, commits, merge, or multi-table atomic versioning, and its Thrift service is heavier to integrate in a modern REST-first stack. Apache Polaris is an Apache incubating REST catalog with RBAC and multi-warehouse features, but it requires PostgreSQL, bootstrap credentials, and more moving parts for a week 15 lab. Lakekeeper is an Apache-2.0 Rust REST catalog backed by PostgreSQL with a lighter footprint, but Nessie adds the branch, tag, merge, and commit history demonstration that directly supports the proof of work. An Iceberg Hadoop catalog uses filesystem paths as metadata pointers and lacks a shared transactional catalog service, so concurrent writers cannot be coordinated safely.
 
-**Lab configuration intent.** Nessie runs as `ghcr.io/projectnessie/nessie:0.110.2` with a healthcheck. It is configured with a default warehouse located at `s3://warehouse` and S3 settings pointing to `http://seaweedfs:8333` with path-style access and locally generated credentials. Spark uses `http://nessie:19120/iceberg/main/` and Trino uses the same base URI with warehouse `s3://warehouse/`. The branch proof uses a feature branch URI such as `http://nessie:19120/iceberg/feature/price-correction/`. Authentication is disabled only because the lab binds ports to loopback and runs on an isolated Compose network.
+**Lab configuration intent.** Nessie runs as `ghcr.io/projectnessie/nessie:0.110.2` with a healthcheck. It is configured with a default warehouse located at `s3://warehouse` and S3 settings pointing to `http://seaweedfs:8333` with path-style access and locally generated credentials. Spark uses `http://nessie:19120/iceberg/main/` and Trino uses the same base URI with warehouse `s3://warehouse/`. The branch proof creates branches from main and uses branch names in the Iceberg REST URI such as `http://nessie:19120/iceberg/feature-price-correction/`. Authentication is disabled only because the lab binds ports to loopback and runs on an isolated Compose network.
+
+**Important observed behavior: Nessie Iceberg REST exposes one snapshot per commit.** This is an intentional Nessie design decision, not a defect in the lab. Nessie versions the whole catalog through its commit graph; to keep branch, tag, and cross-table consistency guarantees, the REST catalog returns only the Iceberg snapshot that corresponds to the selected Nessie commit. Snapshot history is therefore represented by Nessie commits and references rather than by an ever-growing Iceberg `snapshots` list inside each table metadata file. Practical consequences verified in this repository:
+
+- Trino `$snapshots` on a Nessie-managed table shows the current snapshot, while the full history lives in Nessie commit history (`/api/v2/trees/<ref>/history`) and the Nessie UI.
+- Time travel is performed by creating or using a Nessie branch or tag at an earlier commit and querying the table through that reference, for example `http://nessie:19120/iceberg/history-baseline/`. The lab verifies that the historical branch returns the baseline value while main returns the updated value.
+- Rollback is performed by reassigning the main reference to the earlier commit hash. The lab verifies a `PUT /api/v2/trees/main@<currentHash>` operation restores the baseline state, after which Trino reads the baseline value again.
+- Schema evolution is verified across references: the main branch gains `loyalty_tier` and populates C0001, while the historical branch still exposes the old schema and 250 rows.
+- Table directories created through the Nessie warehouse receive a UUID-suffixed location such as `s3://warehouse/gold/daily_category_revenue_<uuid>/`, and a Nessie commit points to one current metadata file for each table.
+
+The evidence is stored in `docs/evidence/iceberg_versioning.json`, `docs/evidence/iceberg_schema_evolution.json`, `docs/evidence/nessie_branch.json`, and `docs/evidence/iceberg_metadata_tables.json`. This nuance is also highlighted in the defense notes because it distinguishes superficial Iceberg feature memorization from real integration understanding.
 
 ### 3.5 Apache Spark Deep Dive
 
@@ -390,7 +402,7 @@ What breaks when one component is removed:
 
 ### 3.7 Dagster Deep Dive
 
-**Identity.** Dagster is an Apache-2.0 data orchestrator built around software-defined assets. The lab pins Dagster 1.13.35 and runs it in development mode (`dagster dev`) inside the pipeline container on port 3000. Dagster is not a data processing engine; it schedules, orders, observes, and records the execution of Python functions that call Spark and Trino.
+**Identity.** Dagster is an Apache-2.0 data orchestrator built around software-defined assets. The lab pins Dagster 1.13.29 and runs it in development mode (`dagster dev`) inside the pipeline container on port 3000. Dagster is not a data processing engine; it schedules, orders, observes, and records the execution of Python functions that call Spark and Trino.
 
 **Internal components and functions.**
 
@@ -502,7 +514,7 @@ sequenceDiagram
 | Catalog and versioning | Project Nessie 0.110.2 | Hive Metastore, Apache Polaris, Lakekeeper, Hadoop catalog, JDBC catalog | Git-like branch, tag, commit, merge, multi-table atomic commits, Iceberg REST endpoint, no data copying, single container footprint |
 | Batch compute | Apache Spark 3.5.10 | Flink, DuckDB, Dask, Hive on MapReduce | Most mature open-source batch ETL engine with PySpark, SQL, MERGE, and native Iceberg runtime |
 | Interactive query | Trino 484 | DuckDB, PrestoDB, Dremio, ClickHouse, Spark SQL serving | Distributed SQL architecture, Iceberg REST catalog, native S3, rich metadata tables, Web UI, independent engine interoperability proof |
-| Orchestration | Dagster 1.13.35 | Apache Airflow, Prefect, Luigi, shell scripts | Asset-centric lineage matches medallion tables, local dev mode fits resource cap, typed resources, built-in materialization and asset checks |
+| Orchestration | Dagster 1.13.29 | Apache Airflow, Prefect, Luigi, shell scripts | Asset-centric lineage matches medallion tables, local dev mode fits resource cap, typed resources, built-in materialization and asset checks |
 | Governance and BI | Not deployed; documented production extensions | OpenMetadata, DataHub, Apache Atlas, Superset, Metabase | Out of lab scope; documenting production path shows awareness without exceeding resource budget |
 
 ### 3.10 Presentation Defense Notes
@@ -537,12 +549,15 @@ It has more moving parts than a single database, needs catalog persistence and m
 **10. What would change in production?**
 Run three SeaweedFS masters with replicated or erasure-coded volumes and an external filer metadata store; persist Nessie with PostgreSQL and enable OIDC authentication; deploy Trino with coordinator HA and multiple workers; move Spark to a cluster manager; replace `dagster dev` with separate webserver, daemon, and PostgreSQL; add OpenMetadata or DataHub for governance, Superset for BI, Prometheus and Grafana for monitoring, and Kubernetes for orchestration.
 
+**11. Why does Trino `$snapshots` show only one snapshot for a table?**
+Nessie intentionally exposes only the Iceberg snapshot that corresponds to the selected Nessie commit through its Iceberg REST Catalog. Table history lives in the Nessie commit graph, not in a growing Iceberg snapshot list. Time travel is therefore done with Nessie branches or tags, and rollback is done by reassigning a Nessie reference to an earlier commit. The lab verifies this behavior with a historical branch that returns baseline data while main returns updated data, then restores main by reference reassignment. The evidence is in `docs/evidence/iceberg_versioning.json`.
+
 ## 4. Architecture at a Glance
 
 ```mermaid
 flowchart LR
     A["Analyst / Lecturer<br/>Browser"] -->|"SQL and Web UI"| T["Trino 484<br/>Interactive SQL"]
-    A -->|"asset lineage and run logs"| D["Dagster 1.13.35<br/>Orchestration"]
+    A -->|"asset lineage and run logs"| D["Dagster 1.13.29<br/>Orchestration"]
     D -->|"runs PySpark assets in order"| S["Apache Spark 3.5.10<br/>Batch compute"]
     S -->|"Iceberg REST Catalog API"| N["Project Nessie 0.110.2<br/>Catalog and versioning"]
     S -->|"S3 API: Parquet and metadata"| F["SeaweedFS 4.59<br/>Object storage"]
@@ -555,7 +570,7 @@ flowchart LR
 | `seaweedfs` | 4.59 | 8333 (S3), 8888 (Filer UI) | Object storage buckets `landing` and `warehouse` |
 | `nessie` | 0.110.2 | 19120 | Iceberg REST Catalog and branching metadata |
 | `trino` | 484 | 8080 | Single-node SQL coordinator and Web UI |
-| `dagster` | 1.13.35 | 3000 | Asset graph, scheduler, run history, and Spark execution container |
+| `dagster` | 1.13.29 | 3000 | Asset graph, scheduler, run history, and Spark execution container |
 | `playwright` | pinned browser image | none | Evidence screenshots at 1920x1080 JPEG quality 80 |
 
 Operational design constraints:
@@ -565,34 +580,35 @@ Operational design constraints:
 - Containers bind only to `127.0.0.1`, run as non-root where the image supports it, and never mount host credential directories or the Docker socket.
 - Containers, networks, volumes, locally built images, and build cache are removed after verification with `docker compose down --volumes --remove-orphans --rmi local` and explicit residue checks.
 
-## 5. What the Laboratory Will Prove
+## 5. What the Laboratory Proves and Observed Results
 
-The proof of work is designed around a deterministic e-commerce dataset with two batches. Batch 1 is the initial load; batch 2 contains new records plus updates that force a MERGE. Raw files include deliberate quality defects such as duplicate keys, null keys, invalid quantities, and stale timestamps.
+The proof of work runs on a deterministic e-commerce dataset with two batches. Batch 1 is the initial load; batch 2 contains new records plus updates that force a MERGE. Raw files include deliberate quality defects such as duplicate keys, null keys, invalid quantities, invalid statuses, unknown customers, and stale timestamps.
 
-| Layer | Planned Iceberg tables | Planned proof |
+| Layer | Implemented Iceberg tables | Observed result |
 | --- | --- | --- |
-| Landing | Raw CSV files in `s3://landing/raw/batch=...` | Deterministic generation, checksum manifest, batch isolation |
-| Bronze | `bronze.customers_raw`, `bronze.orders_raw`, `bronze.order_items_raw` | Append-only ingestion with source file and ingest metadata; row counts match raw files |
-| Silver | `silver.customers`, `silver.orders`, `silver.order_items`, `silver.orders_rejected` | Typed columns, deduplication by business key, latest `updated_at` wins, MERGE upsert, invalid rows quarantined |
-| Gold | `gold.daily_category_revenue`, `gold.customer_lifetime_value` | Aggregated marts partitioned with Iceberg hidden partitioning on month of order date |
-| Sandbox | Scratch table for rollback proof | Snapshot rollback restores previous state without affecting production tables |
+| Landing | Raw CSV files in `s3://landing/raw/batch=1/` and `batch=2/` plus manifest | 6 CSV files and 1 manifest object; all SHA-256 hashes match |
+| Bronze | `bronze.customers_raw`, `bronze.orders_raw`, `bronze.order_items_raw` | 275 customers, 1650 orders, 4024 order items; equal to raw CSV row counts |
+| Silver | `silver.customers`, `silver.orders`, `silver.order_items`, `silver.orders_rejected`, `silver.order_items_rejected` | 250 customers, 1600 orders, 4001 order items, 7 rejected orders, 5 rejected order items |
+| Gold | `gold.daily_category_revenue`, `gold.customer_lifetime_value` | 520 revenue rows, 250 LTV rows, gross revenue 543002.50, units sold 7360 |
+| Sandbox | Versioning, schema evolution, branch merge, and Trino write demo tables | All reference, merge, and rollback assertions passed |
 
-Planned verification matrix, to be executed after source scaffolding:
+Implemented verification matrix and observed evidence:
 
-| Capability | Planned test and evidence |
-| --- | --- |
-| ACID snapshots and time travel | Query historical snapshot IDs and compare pre-update and post-update values |
-| Schema evolution | Add a column, verify old snapshots return null, new snapshots populate the column, and schema ID changes |
-| Branch isolation and merge | Write a correction on a Nessie branch, verify main is unchanged, merge, verify main sees the correction |
-| Cross-engine consistency | Compare row counts and checksums computed by Spark and Trino on the same Iceberg tables |
-| Multi-engine write | Write through Trino, then read the new snapshot through Spark and inspect catalog metadata |
-| Metadata and partitioning | Query `$snapshots`, `$files`, `$partitions`; verify Parquet paths under `s3://warehouse/...` and partition pruning |
-| Ingestion quality | Independently compute expected cleaned counts and totals in Python from raw files and compare with Iceberg tables |
-| Orchestration | Dagster materializes every asset successfully and exposes lineage and run logs |
-| Evidence integrity | JSON results, logs, and 1920x1080 Playwright screenshots with SHA-256 manifest |
-| Host hygiene | Teardown removes project containers, networks, volumes, images, and build cache |
+| Capability | Executed test and evidence | Result |
+| --- | --- | --- |
+| ACID commits and cross-engine read | Trino UPDATE advances Nessie main commit; Spark reads updated value | PASS |
+| Nessie history and rollback | Historical branch returns baseline; main returns updated; reference reassignment restores baseline | PASS |
+| Schema evolution | Column `loyalty_tier` added on main, C0001 populated, other 249 rows null, historical branch keeps old schema | PASS |
+| Branch isolation and merge | Feature branch count 2 while main count stays 1; after merge main count 2 | PASS |
+| Cross-engine consistency | Spark and Trino counts and gold sums match independent Python reference row by row | PASS |
+| Partitioning and metadata | 4 month partitions, 4 Parquet files under `s3://warehouse/gold/...`, metadata tables populated | PASS |
+| Partition-filtered query | January 2026 filter returns 153 rows and 154426.10 revenue matching reference | PASS |
+| Ingestion quality | Independent Python reference reads landing objects and reproduces silver and gold results | PASS |
+| Orchestration | Dagster materializes raw_landing, bronze_tables, silver_tables, gold_tables, lakehouse_audit | PASS |
+| Idempotent rerun | `./test.sh` rematerializes all assets before evidence collection; all counts and sums remain stable | PASS |
+| Evidence integrity | `docs/evidence/verification.json` reports 38/38 checks; screenshot manifest reports 10/10 valid 1920x1080 JPEG files | PASS |
 
-No result in this table is claimed as complete in the specification baseline. Test counts and result values will be recorded only after execution.
+The full verification report is `docs/evidence/verification.md`. Machine-readable results are under `docs/evidence/`, and visual evidence is indexed in `docs/evidence/screenshots.md` with SHA-256 hashes in `docs/evidence/screenshots/manifest.json`. No result in this section is projected or hardcoded from a plan; every value was produced by executed code inside Docker.
 
 ## 6. Product Requirements Summary
 
@@ -609,27 +625,25 @@ The full product requirements document is [`PRD.md`](PRD.md). Its core requireme
 - **FR-09:** Provide one-command deploy, redeploy, test, and clean scripts with dynamic 50 percent resource caps.
 - **FR-10:** Provide academic documentation, third-party notices, license, and citation metadata.
 
-## 7. Repository Status and Roadmap
+## 7. Implementation Status and Task History
 
 | Task | Description | Status |
 | --- | --- | --- |
 | 001 | Publish PRD and README specification baseline | Done |
-| 003 | Expand software deep-dive specifications in README and PRD (this revision) | Done |
-| 002 | Scaffold containerized lakehouse project source | Planned, waiting for confirmation |
-| 004 | Implement SeaweedFS, Nessie, Spark, and Dagster pipeline | Planned |
-| 005 | Add Trino query layer and cross-engine proof | Planned |
-| 006 | Build automated verification and browser evidence | Planned |
-| 007 | Complete academic documentation and release | Planned |
+| 002 | Scaffold containerized lakehouse project source | Done |
+| 003 | Expand software deep-dive specifications in README and PRD | Done |
+| 004 | Implement lakehouse pipeline and Trino interoperability | Done |
+| 005 | Build automated verification and browser screenshots | Done |
+| 006 | Complete implementation documentation and release | Done |
 
-Current repository contents:
+Final observed verification status:
 
-- `README.md`: this specification, assignment answer, and six-software deep dive covering internal components, functions, strengths, weaknesses, integration contracts, alternatives, and defense notes.
-- `PRD.md`: product requirements, functional and non-functional requirements, architecture, verification gates, risks, and milestones.
-- `tasks/`: local task state for the repository workflow.
+- `docs/evidence/verification.json`: **38 total checks, 38 passed, 0 failed**.
+- `docs/evidence/screenshots/manifest.json`: **10 of 10 screenshots valid**, each 1920x1080 JPEG at quality 80 with SHA-256 digest.
+- Dagster asset graph: 5 assets materialized successfully, including idempotent rerun.
+- Named tables: 3 bronze, 5 silver, 2 gold, plus sandbox proof tables.
 
-The next milestone will scaffold the runnable project: `docker-compose.yml`, service Dockerfiles and configs, `scripts/detect-resources.sh`, PySpark pipeline package, Dagster asset definitions, Trino catalog config, verification scripts, Playwright capture scripts, and orchestration bundles `deploy.sh`, `redeploy.sh`, `test.sh`, and `clean.sh`.
-
-## 8. Planned Repository Structure
+## 8. Repository Structure
 
 ```text
 datalakehouse-open-source-stack/
@@ -638,82 +652,135 @@ datalakehouse-open-source-stack/
 ├── LICENSE
 ├── CITATION.cff
 ├── THIRD_PARTY_NOTICES.md
+├── .gitignore
 ├── deploy.sh
 ├── redeploy.sh
 ├── test.sh
 ├── clean.sh
 ├── docker-compose.yml
 ├── docker/
-│   ├── pipeline/Dockerfile
+│   ├── pipeline/
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   ├── seaweedfs/Dockerfile
 │   ├── trino/
+│   │   ├── config.properties
+│   │   ├── node.properties
+│   │   ├── jvm.config
+│   │   ├── log.properties
+│   │   └── healthcheck.sh
 │   └── playwright/Dockerfile
 ├── lakehouse/
-│   ├── dataset/generator.py
-│   ├── jobs/
-│   │   ├── bronze.py
-│   │   ├── silver.py
-│   │   └── gold.py
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── dataset_generator.py
+│   ├── storage.py
+│   ├── reference.py
+│   ├── bootstrap.py
+│   ├── spark_session.py
+│   ├── ingest.py
+│   ├── curate.py
+│   ├── marts.py
 │   ├── assets.py
-│   ├── catalog.py
-│   └── settings.py
+│   ├── definitions.py
+│   ├── trino_client.py
+│   ├── nessie_client.py
+│   └── evidence.py
 ├── scripts/
 │   ├── detect-resources.sh
-│   ├── bootstrap-storage.sh
-│   └── export-evidence.py
+│   ├── render-config.sh
+│   └── bootstrap-storage.sh
 ├── tests/
 │   ├── verify.py
 │   ├── capture-evidence.mjs
 │   └── verify-screenshots.mjs
 ├── docs/
+│   ├── assignment.md
 │   ├── architecture.md
 │   ├── software-selection.md
-│   ├── lakehouse-concepts.md
 │   ├── implementation.md
 │   ├── operations.md
-│   ├── assignment.md
 │   └── evidence/
+│       ├── storage.json
+│       ├── catalog.json
+│       ├── trino.json
+│       ├── iceberg_versioning.json
+│       ├── iceberg_schema_evolution.json
+│       ├── iceberg_metadata_tables.json
+│       ├── nessie_branch.json
+│       ├── verification.json
+│       ├── verification.md
+│       ├── screenshots.md
+│       └── screenshots/
+│           ├── manifest.json
+│           └── 01..10 JPEG files
 └── tasks/
 ```
 
-Exact file names may be refined when scaffolding is confirmed, but the semantic boundaries stay: infrastructure, pipeline code, verification, evidence, and documentation remain separate.
+## 9. Reproduction Interface
 
-## 9. Planned Reproduction Interface
-
-Once source scaffolding lands, the target interface is:
+Implemented lifecycle commands:
 
 ```bash
-./deploy.sh     # sample resources, build, start services, bootstrap buckets, materialize pipeline
-./redeploy.sh   # rebuild and restart the full local stack
-./test.sh       # run verification suite, export evidence, capture and validate screenshots
-./clean.sh      # remove containers, networks, volumes, images, and build cache
+./deploy.sh              # sample resources, render configs, build, start services, bootstrap buckets, materialize assets
+./redeploy.sh            # stop project stack, then run deploy again
+./redeploy.sh --rebuild-images  # rebuild SeaweedFS, pipeline, and Playwright images without cache first
+./test.sh                # re-materialize assets, collect evidence, run 38 checks, capture and validate screenshots
+./clean.sh --force       # remove containers, networks, volumes, local images, generated runtime config, and .env
 ```
 
-Requirements on the host: Docker Engine with Compose v2, Git, and a browser only for viewing documentation. No Java, Python, Node.js, Spark, Trino, or database runtime is installed on the host.
+Host requirements: Docker Engine, Docker Compose v2, Git, `curl`, and `ss`. No Java, Python, Node.js, Spark, Trino, Nessie, or database runtime is installed on the host.
+
+Resource behavior:
+
+- `scripts/detect-resources.sh` samples idle CPU and `MemAvailable` from the host, requires at least 4 idle CPU cores and 6144 MB available RAM, and budgets 50 percent of current free capacity.
+- The budget is split across SeaweedFS (8 percent), Nessie (12 percent), Trino (24 percent), pipeline (42 percent), and Playwright (14 percent).
+- JVM heaps are percentage-based inside container limits, and Spark driver memory is derived from the pipeline allocation.
+- All published ports bind to `127.0.0.1`: 3000 Dagster, 8080 Trino, 8333 SeaweedFS S3, 8888 SeaweedFS Filer UI, 19120 Nessie.
+
+Local service URLs after `./deploy.sh`: Trino `http://127.0.0.1:8080/`, Dagster `http://127.0.0.1:3000/`, SeaweedFS Filer `http://127.0.0.1:8888/`, Nessie `http://127.0.0.1:19120/`, SeaweedFS S3 `http://127.0.0.1:8333/`.
+
+After a verification session, run `./clean.sh --force` to return the host to a clean state. The repository keeps the generated evidence under `docs/evidence/` so results remain inspectable without running containers.
 
 ## 10. Scope and Limitations
 
-In scope:
+In scope and implemented:
 
-- Single-node local lab on Docker Compose.
-- Batch lakehouse pipeline with deterministic synthetic data.
-- Open-source software only, with Apache-2.0 licenses.
-- Reproducible verification evidence and academic documentation.
+- Single-node local lakehouse on Docker Compose with dynamic 50 percent resource budgets.
+- Deterministic two-batch e-commerce pipeline with bronze, silver, and gold Iceberg tables.
+- Multi-engine reads and writes through Spark and Trino sharing Nessie and SeaweedFS.
+- Nessie branch isolation, merge, commit history, reference-based time travel, and rollback.
+- Schema evolution, hidden month partitioning, Iceberg metadata tables, and independent verification.
+- Dagster asset lineage, query detail screenshots, and 38-check verification report.
 
 Out of scope for this assignment:
 
 - Multi-node high availability or Kubernetes deployment.
-- Streaming ingestion, CDC, and real-time processing.
-- Production identity provider, RBAC, SSO, and secret manager integration.
+- Streaming ingestion, change data capture, and real-time processing.
+- Production identity provider, RBAC, SSO, TLS, and secret manager integration.
 - Performance benchmarks or claims that the lab is tuned for production scale.
 - Proprietary managed lakehouse platforms.
 
-Known lab limitations to document after implementation: single-node services, in-memory or local catalog persistence trade-offs, small data volumes, and resource caps suited to a personal laptop.
+Known limitations and engineering notes:
+
+- **Nessie version store is in-memory in this lab.** Stopping or restarting the Nessie container loses catalog pointers while warehouse objects remain in SeaweedFS; `./deploy.sh` starts from a fresh volume and re-materializes everything. Production should use `JDBC2` with PostgreSQL or RocksDB.
+- **Nessie Iceberg REST returns one snapshot per commit by design.** Historical table state is reached through Nessie branches, tags, commits, and reference reassignment rather than Iceberg snapshot-ID time travel. `$snapshots` therefore reports the current snapshot only. This behavior is documented in section 3.4 and verified by `iceberg_versioning.json` and `nessie_branch.json`.
+- **SeaweedFS runs as a single master and volume node without replication.** This is suitable for a disposable lab but not for durable production storage; production needs three masters, replicated or erasure-coded volumes, and an external filer store.
+- **Dagster runs in development mode (`dagster dev`) in one container.** It uses SQLite instance storage in a named volume and a multiprocess executor that launches each asset step in a subprocess; each Spark step creates a local SparkSession inside the container memory cap.
+- **Dagster version is 1.13.29, not 1.13.35.** The official Apache Spark 3.5.10 Python image ships Python 3.10, while Dagster 1.13.30 and newer require Python 3.11 or newer. Dagster 1.13.29 is the latest release compatible with the pinned Spark image as verified from package metadata.
+- **Trino Web UI is used for query details and runtime statistics.** Trino 484 Web UI exposes Dashboard, Workers, and Query details tabs; the SQL statements and result values are captured through the Trino REST API and stored in `trino.json`, while screenshots show query details and execution metrics.
+- **Playwright image uses Playwright-core 1.65.2 with Alpine Chromium** instead of the larger branded browser image, keeping the build containerized while still producing 1920x1080 JPEG quality 80 screenshots with a validated manifest.
+- **Synthetic dataset is small by design** (approximately 6,000 raw rows). It proves semantics and correctness, not throughput.
+- **SeaweedFS S3 compatibility covers the operations used by Iceberg and S3 clients.** Notifications, bucket replication, SelectObjectContent, and some analytics APIs are not used and not supported.
+- **MinIO was not used** because public image retrieval failed during live evaluation on 2026-12-22; see section 3.2.
+- **No authentication on lab UIs.** Trino UI login accepts any username without a password; Nessie and Dagster run without auth on loopback only. Production should add Keycloak/OIDC, RBAC, TLS, and a secret manager.
+- **Production extensions not deployed:** Apache Superset or Metabase for BI, OpenMetadata or DataHub for governance, Prometheus and Grafana for monitoring, and Kubernetes for orchestration.
 
 ## 11. References
 
 - Armbrust et al., *Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics*, CIDR 2021.
 - Apache Iceberg documentation: https://iceberg.apache.org/docs/latest/
-- Project Nessie documentation: https://projectnessie.org/
+- Project Nessie documentation and Iceberg REST guide: https://projectnessie.org/guides/iceberg-rest
 - SeaweedFS repository and documentation: https://github.com/seaweedfs/seaweedfs
 - Apache Spark documentation: https://spark.apache.org/docs/latest/
 - Trino Iceberg connector documentation: https://trino.io/docs/current/connector/iceberg.html
@@ -722,4 +789,4 @@ Known lab limitations to document after implementation: single-node services, in
 
 ## License
 
-The repository is planned to be released under the MIT License. Third-party software licenses and notices will be listed in `THIRD_PARTY_NOTICES.md` when the source scaffold is added.
+The repository is released under the MIT License. Third-party software licenses and notices are listed in `THIRD_PARTY_NOTICES.md`. Verification evidence is stored in `docs/evidence/` with raw JSON results, a Markdown verification report, 10 browser screenshots, and a SHA-256 screenshot manifest.

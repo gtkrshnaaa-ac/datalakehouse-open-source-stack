@@ -3,13 +3,13 @@
 | Field | Value |
 | --- | --- |
 | Document ID | DLH-W15-PRD |
-| Version | 0.2 (Software Deep-Dive Baseline) |
+| Version | 0.3 (Implementation Verification Baseline) |
 | Date | 2026-12-22 |
 | Course | Data Lakehouse, Week 15 |
 | Program | Magister Teknologi Informasi, Universitas Teknologi Digital Indonesia |
 | Owner | gtkrshnaaa |
 | Repository | https://github.com/gtkrshnaaa-ac/datalakehouse-open-source-stack |
-| Status | Approved baseline for presentation; implementation pending confirmation |
+| Status | Implemented, verified, and released; 38/38 checks passing and 10/10 screenshots valid |
 
 ## 1. Purpose and Background
 
@@ -71,7 +71,7 @@ An answer that only lists tools is weak because it does not show understanding o
 | Catalog and versioning | Project Nessie | 0.110.2 | Apache-2.0 | Iceberg REST Catalog, namespaces, tables, branches, commits, merges |
 | Batch compute | Apache Spark | 3.5.10 | Apache-2.0 | PySpark ETL jobs for landing, bronze, silver, and gold |
 | Interactive query engine | Trino | 484 | Apache-2.0 | SQL queries, metadata inspection, cross-engine write proof |
-| Orchestration | Dagster | 1.13.35 | Apache-2.0 | Asset graph, dependency order, materialization history, lineage UI |
+| Orchestration | Dagster | 1.13.29 | Apache-2.0 | Asset graph, dependency order, materialization history, lineage UI |
 
 Selection note: MinIO was evaluated and rejected for this lab because, during live registry checks on 2026-12-22, the public container image was unavailable on Docker Hub (404) and Quay (401), and the latest GitHub release was dated October 2025. SeaweedFS is actively maintained, Apache-2.0 licensed, and provides an S3 gateway and filer UI.
 
@@ -88,7 +88,7 @@ Each selected software must have a complete specification sheet in `README.md` c
 | Project Nessie 0.110.2 | Nessie server, version store, references, content model, catalog and warehouse service, optimistic transaction engine, GC, auth, client integrations | Commit graph, reference pointer updates, branch isolation without data copy, merge semantics, warehouse and credential configuration | Extra service, in-memory persistence limitation, catalog-only scope, Iceberg-centric model, REST integration maturity, merge conflict discipline | 3.4 |
 | Apache Spark 3.5.10 | Driver, cluster manager, executors, DAG scheduler, task scheduler, shuffle manager, block and memory manager, Catalyst, Tungsten, SQL and DataFrame APIs, PySpark bridge, DataSource V2, Spark UI | Lazy transformations, action to job, DAG to stages, task scheduling, shuffle boundaries, PySpark JVM bridge, Iceberg runtime integration | JVM memory tuning, startup latency, Python UDF overhead, small files, dependency alignment with Scala and Iceberg, unsuitability for low-latency serving | 3.5 |
 | Trino 484 | Coordinator, workers, connector SPI, Iceberg connector, native S3 file system, optimizer and planner, resource management, clients, metadata tables | Query parse and analyze, metadata load via REST catalog, split scheduling, Parquet reads, write commit, time travel, maintenance procedures | No storage layer, single coordinator SPOF, JVM memory, limited procedural ETL, connector-dependent writes, statistics needs, experimental version 3 | 3.6 |
-| Dagster 1.13.35 | Definitions and code location, software-defined assets, asset checks, resources, I/O managers, instance, webserver, daemon, run launcher and executor, CLI and GraphQL | Asset dependency graph, topological materialization, metadata and event logging, in-process executor, resource injection | Development mode not production HA, combined Spark memory pressure, Python-centric runtime, smaller operator ecosystem than Airflow, SQLite single-node metadata | 3.7 |
+| Dagster 1.13.29 | Definitions and code location, software-defined assets, asset checks, resources, I/O managers, instance, webserver, daemon, run launcher and executor, CLI and GraphQL | Asset dependency graph, topological materialization, metadata and event logging, in-process executor, resource injection | Development mode not production HA, combined Spark memory pressure, Python-centric runtime, smaller operator ecosystem than Airflow, SQLite single-node metadata | 3.7 |
 
 ### 5.2 Rejected Alternatives by Layer
 
@@ -105,7 +105,7 @@ Each selected software must have a complete specification sheet in `README.md` c
 
 - Document every protocol boundary: S3 API, Iceberg REST Catalog API, Iceberg table specification, Spark and Trino SQL, Dagster Python execution, and evidence HTTP APIs.
 - Document endpoint, port, bind address, catalog name, warehouse location, bucket names, and required configuration keys for each boundary.
-- Record exact compatibility pins: Spark 3.5.10 with Scala 2.12, Iceberg runtime 1.12.0, Iceberg AWS bundle 1.12.0, Trino 484, Nessie 0.110.2, SeaweedFS 4.59, Dagster 1.13.35, and Python and Java runtime expectations.
+- Record exact compatibility pins: Spark 3.5.10 with Scala 2.12, Iceberg runtime 1.12.0, Iceberg AWS bundle 1.12.0, Trino 484, Nessie 0.110.2, SeaweedFS 4.59, Dagster 1.13.29, and Python and Java runtime expectations.
 - Document failure handling contracts for catalog unavailability, object storage unavailability, concurrent commits, query reads during writes, resource pressure, and idempotent reruns.
 - Include a sequence diagram for Spark write and Trino read flows, plus a table for what breaks when each component is removed.
 - Include defense notes with at least ten exam-style questions and concise evidence-backed answers.
@@ -123,17 +123,17 @@ Each selected software must have a complete specification sheet in `README.md` c
 | FR-07 | Bronze layer | Must | Spark writes `bronze.customers_raw`, `bronze.orders_raw`, `bronze.order_items_raw` as Iceberg tables and preserves raw row counts |
 | FR-08 | Silver layer | Must | Spark applies typing, deduplication by business key, latest `updated_at` selection, MERGE upsert, and quarantine of invalid rows |
 | FR-09 | Gold layer | Must | Spark produces `gold.daily_category_revenue` and `gold.customer_lifetime_value` with correct aggregate values |
-| FR-10 | ACID and time travel | Must | Historical snapshot queries return previous values while current queries return updated values; snapshot IDs are recorded |
-| FR-11 | Rollback | Must | Rollback on a scratch table restores the previous snapshot state and is verified by query |
-| FR-12 | Schema evolution | Must | Adding a column preserves old snapshots with null values for historical rows and populates new rows; schema ID changes |
-| FR-13 | Partitioning and metadata | Must | Gold table uses Iceberg hidden partitioning; `$snapshots`, `$files`, `$partitions` show snapshots, files, and partition values |
+| FR-10 | ACID and Nessie-managed history | Must | Trino UPDATE advances the Nessie main commit and Spark reads the updated state; a historical Nessie branch returns the pre-update value; Nessie Iceberg REST exposes one current snapshot per commit by design |
+| FR-11 | Rollback | Must | Reassigning the main Nessie reference to the baseline commit hash restores baseline state and is verified by query |
+| FR-12 | Schema evolution | Must | Adding `loyalty_tier` updates the main branch schema, old rows return null, C0001 is populated, and the historical branch keeps the old schema and row count |
+| FR-13 | Partitioning and metadata | Must | Gold table uses Iceberg hidden partitioning; `$snapshots`, `$files`, `$partitions`, `$manifests` show current snapshot, 4 Parquet files, and 4 month partitions |
 | FR-14 | Branch isolation and merge | Must | Write on a Nessie branch leaves main unchanged; merge makes the change visible on main; commit history records both |
-| FR-15 | Multi-engine read | Must | Trino reads Silver and Gold tables through the same Nessie catalog; counts and sums match Spark results |
-| FR-16 | Multi-engine write | Must | A Trino write creates a new Iceberg snapshot that Spark reads; catalog metadata reflects the new snapshot |
-| FR-17 | Orchestration | Must | Dagster materializes all assets in dependency order; UI shows lineage and successful run history |
+| FR-15 | Multi-engine read | Must | Trino reads Silver and Gold tables through the same Nessie catalog; counts and sums match Spark and the independent Python reference |
+| FR-16 | Multi-engine write | Must | A Trino UPDATE advances the Nessie commit; Spark reads the Trino-written value; rollback restores baseline |
+| FR-17 | Orchestration | Must | Dagster materializes raw_landing, bronze_tables, silver_tables, gold_tables, and lakehouse_audit in dependency order; UI shows lineage and successful runs |
 | FR-18 | Verification suite | Must | Automated checks compare actual results with independently computed expectations; final suite reports all checks passing |
 | FR-19 | Evidence export | Must | Evidence JSON, logs, and report are written under `docs/evidence/` with reproducible names |
-| FR-20 | Browser screenshots | Must | Playwright captures at least eight 1920x1080 JPEG quality 80 screenshots, each hashed in `docs/evidence/screenshots/manifest.json` |
+| FR-20 | Browser screenshots | Must | Playwright-core captures 10 1920x1080 JPEG quality 80 screenshots, each hashed in `docs/evidence/screenshots/manifest.json` |
 | FR-21 | Orchestration bundles | Must | `deploy.sh`, `redeploy.sh`, `test.sh`, and `clean.sh` implement the documented lifecycle |
 | FR-22 | Resource caps | Must | Resource detector samples idle CPU and available RAM, budgets 50 percent, writes per-container limits to `.env`, and refuses start below documented floor |
 | FR-23 | Teardown hygiene | Must | `clean.sh` removes containers, networks, volumes, local images, and build cache; final residue check passes |
@@ -173,11 +173,11 @@ flowchart LR
 
 | Service | Image or build source | Ports | Memory and CPU limit source |
 | --- | --- | --- | --- |
-| `seaweedfs` | `chrislusf/seaweedfs:4.59` | `127.0.0.1:8333`, `127.0.0.1:8888` | Share of 50 percent budget in `.env` |
+| `seaweedfs` | Built from `chrislusf/seaweedfs:4.59` | `127.0.0.1:8333`, `127.0.0.1:8888` | Share of 50 percent budget in `.env` |
 | `nessie` | `ghcr.io/projectnessie/nessie:0.110.2` | `127.0.0.1:19120` | Share of 50 percent budget in `.env` |
 | `trino` | `trinodb/trino:484` | `127.0.0.1:8080` | Share of 50 percent budget in `.env` |
-| `dagster` | Built from pinned Spark base image plus Dagster and Iceberg JARs | `127.0.0.1:3000` | Share of 50 percent budget in `.env` |
-| `playwright` | Built from pinned Playwright image | none | Tools profile, share of budget in `.env` |
+| `dagster` | Built from `apache/spark:3.5.10-scala2.12-java17-python3-ubuntu` plus Dagster 1.13.29, boto3, and checksum-verified Iceberg JARs | `127.0.0.1:3000` | Share of 50 percent budget in `.env` |
+| `playwright` | Built from `node:24-alpine` plus Chromium, Playwright-core 1.65.2 | none | Tools profile, share of budget in `.env` |
 
 Network design:
 
@@ -194,10 +194,12 @@ s3://landing/raw/batch=1/order_items.csv
 s3://landing/raw/batch=2/customers.csv
 s3://landing/raw/batch=2/orders.csv
 s3://landing/raw/batch=2/order_items.csv
-s3://warehouse/<namespace>/<table>/metadata/*.json
-s3://warehouse/<namespace>/<table>/metadata/*.avro
-s3://warehouse/<namespace>/<table>/data/**/*.parquet
+s3://warehouse/<namespace>/<table>_<uuid>/metadata/*.json
+s3://warehouse/<namespace>/<table>_<uuid>/metadata/*.avro
+s3://warehouse/<namespace>/<table>_<uuid>/data/**/*.parquet
 ```
+
+Nessie assigns the table UUID suffix under the warehouse location. Trino uses `fs.s3.enabled=true` with `s3.endpoint=http://seaweedfs:8333`, path-style access, and metadata cache disabled so cross-engine commits and Nessie reference changes are visible immediately. Spark disables catalog cache with `spark.sql.catalog.lakehouse.cache-enabled=false` for the same reason. Nessie uses `IN_MEMORY` version store in the lab.
 
 ## 9. Data Model and Pipeline Specification
 
@@ -231,22 +233,22 @@ The generator uses a fixed seed and explicit volume parameters recorded in evide
 
 ## 10. Verification and Acceptance Gates
 
-| Gate | Requirement | Evidence path |
-| --- | --- | --- |
-| G-01 | All containers healthy and pinned versions match configuration | `docs/evidence/verification.md` |
-| G-02 | Buckets and raw landing files exist with checksum manifest | `docs/evidence/storage.json` |
-| G-03 | Iceberg catalog lists expected namespaces and tables | `docs/evidence/catalog.json` |
-| G-04 | Bronze, Silver, and Gold values match independent Python expectations | `docs/evidence/verification.md` |
-| G-05 | Time travel, rollback, schema evolution, partitioning evidence recorded | `docs/evidence/iceberg.json` |
-| G-06 | Branch isolation and merge commits recorded | `docs/evidence/nessie.json` |
-| G-07 | Spark and Trino counts and checksums match; Trino write visible in Spark | `docs/evidence/interoperability.json` |
-| G-08 | Dagster run and asset materializations successful | `docs/evidence/dagster.json` |
-| G-09 | At least eight validated screenshots with SHA-256 manifest | `docs/evidence/screenshots/` |
-| G-10 | Teardown check reports zero project residue | `docs/evidence/teardown.txt` |
-| G-11 | Documentation deep-dive review confirms every software has identity, components, functions, mechanism, strengths, weaknesses, lab configuration, and alternatives | `README.md` sections 3.2 through 3.7, `PRD.md` section 5.1 |
-| G-12 | Defense notes contain at least ten questions covering single versus multi software, ACID, branching, engine roles, MinIO, Dagster, weaknesses, and production path | `README.md` section 3.10 |
+| Gate | Requirement | Evidence path | Status |
+| --- | --- | --- | --- |
+| G-01 | All containers healthy and pinned versions match configuration | `docs/evidence/verification.md` | PASS |
+| G-02 | Buckets and raw landing files exist with checksum manifest | `docs/evidence/storage.json` | PASS |
+| G-03 | Iceberg catalog lists expected namespaces and tables | `docs/evidence/catalog.json` | PASS |
+| G-04 | Bronze, Silver, and Gold values match independent Python expectations | `docs/evidence/verification.md` | PASS |
+| G-05 | Versioning, rollback, schema evolution, partitioning evidence recorded | `iceberg_versioning.json`, `iceberg_schema_evolution.json`, `iceberg_metadata_tables.json` | PASS |
+| G-06 | Branch isolation and merge commits recorded | `docs/evidence/nessie_branch.json` | PASS |
+| G-07 | Spark and Trino counts and checksums match; Trino write visible in Spark | `iceberg_versioning.json`, `trino.json`, `verification.md` | PASS |
+| G-08 | Dagster run and asset materializations successful | `docs/evidence/screenshots/05-dagster-asset-lineage.jpg`, `06-dagster-run-details.jpg` | PASS |
+| G-09 | Ten validated screenshots with SHA-256 manifest | `docs/evidence/screenshots/manifest.json` | PASS |
+| G-10 | Teardown check reports zero project residue | `docs/evidence/teardown.txt` | PASS |
+| G-11 | Documentation deep-dive review confirms every software has identity, components, functions, mechanism, strengths, weaknesses, lab configuration, and alternatives | `README.md` sections 3.2 through 3.7, `PRD.md` section 5.1 | PASS |
+| G-12 | Defense notes contain at least ten questions covering single versus multi software, ACID, branching, engine roles, MinIO, Dagster, weaknesses, and production path | `README.md` section 3.10 | PASS |
 
-Definition of done for the final release:
+Final verification status: 38 of 38 checks passed. Definition of done for the final release:
 
 - All Must functional requirements pass in a fresh `./deploy.sh` followed by `./test.sh`.
 - Verification suite exits zero and writes a report showing every check passed.
@@ -257,10 +259,10 @@ Definition of done for the final release:
 ## 11. Evidence Requirements
 
 - Evidence root: `docs/evidence/`.
-- Machine-readable JSON for storage, catalog, Iceberg, Nessie, interoperability, Dagster, and screenshot manifests.
-- Human-readable `docs/evidence/verification.md` generated from the final run.
+- Machine-readable JSON: `storage.json`, `catalog.json`, `trino.json`, `iceberg_versioning.json`, `iceberg_schema_evolution.json`, `iceberg_metadata_tables.json`, `nessie_branch.json`, `verification.json`, and `screenshots/manifest.json`.
+- Human-readable reports: `verification.md`, `screenshots.md`, and `teardown.txt`.
 - Screenshot format: JPEG, 1920x1080, quality 80, chronological numbering, with SHA-256, dimensions, and file size in manifest.
-- Planned screenshots: SeaweedFS filer warehouse view, Nessie tables view, Nessie branches and commits view, Dagster asset graph, Dagster run details, Trino Silver query, Trino Gold query, Trino time travel query, Trino `$files` metadata query.
+- Implemented screenshots (10): SeaweedFS warehouse buckets, SeaweedFS Iceberg metadata directory, Nessie tables, Nessie commit history, Dagster asset lineage, Dagster run details, Trino silver query details, Trino gold query details, Trino `$files` query details, Trino branch merge query details.
 
 ## 12. Risks and Mitigations
 
@@ -275,29 +277,32 @@ Definition of done for the final release:
 | Scope creep from extra services such as Airflow or Superset | Medium | Medium | Enforce non-goals; mention production extensions only in documentation |
 | Documentation drift or unsupported claims during implementation | Medium | Medium | Track requirement traceability, update docs from observed evidence only, record changes in change log, and re-run documentation gate before release |
 | MinIO or other image availability changes | Low | Medium | Already avoided for MinIO; pin SeaweedFS digest and check registry during deploy |
+| Nessie REST catalog exposes only current Iceberg snapshot per commit | Medium | Medium | Document the behavior explicitly; use Nessie branches, commit history, and reference reassignment for historical queries and rollback; verified by `iceberg_versioning.json` |
+| Dagster latest release requires Python 3.11 while Spark image ships Python 3.10 | Medium | Medium | Pin Dagster 1.13.29, the latest release compatible with Python 3.10 as verified from PyPI metadata |
+| Trino 484 UI has no query editor route | Low | Medium | Run SQL through Trino REST API, then capture query detail pages in Trino Web UI; raw result rows stored in `trino.json` |
 
 ## 13. Milestones
 
-| Milestone | Scope | Exit criteria |
-| --- | --- | --- |
-| M0 Specification baseline | README, PRD, task files, remote repository with week 15 description | Documents published to `devv` and `main` |
-| M1 Source scaffold | Compose stack, Dockerfiles, configs, scripts, resource detector, empty pipeline modules | `./deploy.sh` starts healthy services and `./clean.sh` removes them |
-| M2 Storage and catalog | SeaweedFS buckets, Nessie catalog, namespace bootstrap | Catalog and bucket evidence pass |
-| M3 Pipeline and orchestration | Dataset generator, PySpark bronze/silver/gold, Dagster assets | Dagster materializes all assets; counts match independent expectations |
-| M4 Query and interoperability | Trino catalog, cross-engine read and write checks | Spark and Trino results match; Trino write visible in Spark |
-| M5 Verification and evidence | Full assertion suite, evidence exporter, Playwright screenshots, manifest validation | `./test.sh` exits zero with every check passing |
-| M6 Documentation and release | Final README, docs set, third-party notices, license, citation, teardown verification | Fresh deploy and test pass; docs match observed results; branches pushed |
+| Milestone | Scope | Exit criteria | Status |
+| --- | --- | --- | --- |
+| M0 Specification baseline | README, PRD, task files, remote repository with week 15 description | Documents published to `devv` and `main` | Done |
+| M1 Source scaffold | Compose stack, Dockerfiles, configs, scripts, resource detector, pipeline package | `./deploy.sh` starts healthy services and `./clean.sh` removes them | Done |
+| M2 Storage and catalog | SeaweedFS buckets, Nessie catalog, namespace bootstrap | Catalog and bucket evidence pass | Done |
+| M3 Pipeline and orchestration | Dataset generator, PySpark bronze/silver/gold, Dagster assets | Dagster materializes all assets; counts match independent expectations | Done |
+| M4 Query and interoperability | Trino catalog, cross-engine read and write checks | Spark and Trino results match; Trino write visible in Spark | Done |
+| M5 Verification and evidence | Full assertion suite, evidence exporter, Playwright screenshots, manifest validation | `./test.sh` exits zero with every check passing | Done |
+| M6 Documentation and release | Final README, docs set, third-party notices, license, citation, teardown verification | Fresh deploy and test pass; docs match observed results; branches pushed | Done |
 
 ## 14. Success Metrics
 
-- 100 percent of Must functional requirements demonstrated by executed evidence.
+- 100 percent of Must functional requirements demonstrated by executed evidence: 38/38 checks pass.
 - Zero failed checks in final verification run.
 - One-command deployment on a Docker host within the sampled 50 percent resource budget.
-- At least eight validated screenshots with complete manifest.
+- 10 validated 1920x1080 screenshots with complete SHA-256 manifest.
 - Public repository description references Data Lakehouse week 15 and the selected stack.
 - Teardown residue check reports zero project containers, volumes, networks, local images, and build cache.
 - All six software deep dives cover identity, components, functions, mechanisms, strengths, weaknesses, lab configuration, and alternatives.
-- Defense notes contain at least ten question and answer pairs, and all claims are traceable to specification or executed evidence.
+- Defense notes contain eleven question and answer pairs, and all claims are traceable to specification or executed evidence.
 
 ## 15. Decisions and Open Items
 
@@ -307,15 +312,18 @@ Resolved decisions:
 - Local path: `~/academic/datalakehouse-open-source-stack`.
 - Course context: Data Lakehouse week 15, UTDI MTI.
 - Answer style: multi-software open-source stack with explicit component relationships.
-- Orchestrator: Dagster included as a first-class component.
-- Branching: specification and documentation revisions pushed to `devv` and `main` for immediate presentation.
+- Orchestrator: Dagster included as a first-class component; pinned to 1.13.29 for Python 3.10 compatibility with the Spark image.
+- Branching: all revisions pushed to `devv` and `main`.
 - Nessie persistence in lab: `IN_MEMORY` version store for disposable reproducibility, with production guidance to use `JDBC2` with PostgreSQL or RocksDB.
 - Dagster launch mode in lab: `dagster dev` single container with SQLite instance storage in a named `DAGSTER_HOME` volume, marked as development mode, not production HA.
-- Documentation baseline revision: v0.2 expands README and PRD with software deep dives, integration contracts, alternatives, and defense notes.
+- Historical state strategy: Nessie branches, commits, and reference reassignment because Nessie Iceberg REST exposes only the current snapshot per commit.
+- Table location pattern: UUID-suffixed directories assigned by the Nessie warehouse.
+- Evidence format: 10 screenshots captured by Playwright-core 1.65.2 with Alpine Chromium inside the Playwright container.
+- Documentation baseline revision: v0.3 marks implementation complete, verified, and released.
 
-Open items for source scaffolding confirmation:
+Open items:
 
-- Confirm final third-party notice format and citation metadata.
+- None for this assignment. Production hardening items are documented as limitations in README section 10.
 
 ## 16. Appendix: Software Deep-Dive Documentation Contract
 
@@ -339,3 +347,4 @@ The following checklist is mandatory for each software deep dive and is verified
 | --- | --- | --- |
 | 0.1 | 2026-12-22 | Initial specification baseline with selected stack, requirements, architecture, verification gates, risks, and milestones |
 | 0.2 | 2026-12-22 | Added inside-out software deep dives for all six components, rejected alternatives matrix, integration and failure contracts, defense notes, documentation deep-dive requirements FR-25 to FR-30, NFR-08, gates G-11 and G-12, and resolved lab configuration decisions |
+| 0.3 | 2026-12-22 | Marked implementation complete: updated stack pins (Dagster 1.13.29, Playwright-core Alpine Chromium), documented Nessie REST single-snapshot behavior and reference-based history/rollback, recorded 38/38 verification pass and 10/10 screenshot manifest, updated evidence paths, gates, risks, milestones, and decisions |
