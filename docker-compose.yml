@@ -1,0 +1,201 @@
+name: dlh15
+
+services:
+  seaweedfs:
+    build:
+      context: ./docker/seaweedfs
+    image: dlh15-seaweedfs:4.59
+    container_name: dlh15-seaweedfs
+    restart: "no"
+    command:
+      - server
+      - -dir=/data
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -master.port=9333
+      - -volume.port=8080
+      - -filer=true
+      - -filer.port=8888
+      - -s3=true
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
+      - -volume.max=20
+    ports:
+      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - seaweed-data:/data
+      - ./runtime/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    cpus: "${SEAWEEDFS_CPUS:?run ./deploy.sh to generate runtime limits}"
+    mem_limit: "${SEAWEEDFS_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    memswap_limit: "${SEAWEEDFS_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/ >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    networks:
+      - lakehouse
+
+  nessie:
+    image: ghcr.io/projectnessie/nessie:0.110.2
+    container_name: dlh15-nessie
+    restart: "no"
+    ports:
+      - "127.0.0.1:19120:19120"
+    environment:
+      QUARKUS_HTTP_HOST: 0.0.0.0
+      QUARKUS_HTTP_PORT: "19120"
+      QUARKUS_MANAGEMENT_PORT: "9000"
+      JAVA_OPTIONS: "-XX:MaxRAMPercentage=60.0 -XX:+ExitOnOutOfMemoryError"
+      NESSIE_VERSION_STORE_TYPE: IN_MEMORY
+      NESSIE_CATALOG_DEFAULT_WAREHOUSE: warehouse
+      NESSIE_CATALOG_WAREHOUSES_WAREHOUSE_LOCATION: s3://warehouse/
+      NESSIE_CATALOG_SERVICE_S3_DEFAULT_OPTIONS_REGION: us-east-1
+      NESSIE_CATALOG_SERVICE_S3_DEFAULT_OPTIONS_PATH_STYLE_ACCESS: "true"
+      NESSIE_CATALOG_SERVICE_S3_DEFAULT_OPTIONS_AUTH_TYPE: STATIC
+      NESSIE_CATALOG_SERVICE_S3_DEFAULT_OPTIONS_ACCESS_KEY: "urn:nessie-secret:quarkus:s3default"
+      NESSIE_CATALOG_SERVICE_S3_DEFAULT_OPTIONS_ENDPOINT: http://seaweedfs:8333
+      S3DEFAULT_NAME: "${S3_ACCESS_KEY:?run ./deploy.sh to generate runtime limits}"
+      S3DEFAULT_SECRET: "${S3_SECRET_KEY:?run ./deploy.sh to generate runtime limits}"
+    cpus: "${NESSIE_CPUS:?run ./deploy.sh to generate runtime limits}"
+    mem_limit: "${NESSIE_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    memswap_limit: "${NESSIE_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/q/health/ready >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    networks:
+      - lakehouse
+
+  trino:
+    image: trinodb/trino:484
+    container_name: dlh15-trino
+    hostname: trino
+    restart: "no"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./docker/trino/config.properties:/etc/trino/config.properties:ro
+      - ./docker/trino/node.properties:/etc/trino/node.properties:ro
+      - ./docker/trino/jvm.config:/etc/trino/jvm.config:ro
+      - ./docker/trino/log.properties:/etc/trino/log.properties:ro
+      - ./docker/trino/healthcheck.sh:/etc/trino/healthcheck.sh:ro
+      - ./runtime/trino/catalog:/etc/trino/catalog:ro
+    cpus: "${TRINO_CPUS:?run ./deploy.sh to generate runtime limits}"
+    mem_limit: "${TRINO_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    memswap_limit: "${TRINO_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/etc/trino/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    depends_on:
+      nessie:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    networks:
+      - lakehouse
+
+  dagster:
+    build:
+      context: .
+      dockerfile: docker/pipeline/Dockerfile
+    image: dlh15-pipeline:1.0.0
+    container_name: dlh15-dagster
+    hostname: dagster
+    restart: "no"
+    user: "1000:1000"
+    working_dir: /workspace
+    command: ["dagster", "dev", "-h", "0.0.0.0", "-p", "3000", "-f", "/workspace/lakehouse/definitions.py"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DAGSTER_HOME: /opt/dagster/home
+      HOME: /opt/dagster/home
+      PYTHONPATH: /workspace:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+      SPARK_LOCAL_IP: 127.0.0.1
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: "${S3_ACCESS_KEY:?run ./deploy.sh to generate runtime limits}"
+      S3_SECRET_KEY: "${S3_SECRET_KEY:?run ./deploy.sh to generate runtime limits}"
+      LANDING_BUCKET: landing
+      WAREHOUSE_BUCKET: warehouse
+      NESSIE_URI: http://nessie:19120
+      TRINO_URL: http://trino:8080
+      SPARK_DRIVER_MEMORY: "${SPARK_DRIVER_MEMORY:?run ./deploy.sh to generate runtime limits}"
+      EVIDENCE_DIR: /workspace/docs/evidence
+    volumes:
+      - ./lakehouse:/workspace/lakehouse:ro
+      - ./tests:/workspace/tests:ro
+      - ./docs/evidence:/workspace/docs/evidence
+      - dagster-home:/opt/dagster/home
+    cpus: "${PIPELINE_CPUS:?run ./deploy.sh to generate runtime limits}"
+    mem_limit: "${PIPELINE_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    memswap_limit: "${PIPELINE_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:3000/', timeout=3)\" >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+      nessie:
+        condition: service_healthy
+      trino:
+        condition: service_healthy
+    networks:
+      - lakehouse
+
+  playwright:
+    build:
+      context: ./docker/playwright
+    image: dlh15-playwright:1.65.2
+    container_name: dlh15-playwright
+    profiles: ["tools"]
+    restart: "no"
+    user: "1000:1000"
+    working_dir: /workspace
+    environment:
+      HOME: /home/pwuser
+      TRINO_URL: http://trino:8080
+      DAGSTER_URL: http://dagster:3000
+      NESSIE_URL: http://nessie:19120
+      SEAWEEDFS_URL: http://seaweedfs:8888
+      SCREENSHOT_DIR: /workspace/docs/evidence/screenshots
+    volumes:
+      - ./tests:/workspace/tests:ro
+      - ./docs/evidence:/workspace/docs/evidence
+    shm_size: "512m"
+    cpus: "${PLAYWRIGHT_CPUS:?run ./deploy.sh to generate runtime limits}"
+    mem_limit: "${PLAYWRIGHT_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    memswap_limit: "${PLAYWRIGHT_MEM_MB:?run ./deploy.sh to generate runtime limits}m"
+    depends_on:
+      trino:
+        condition: service_healthy
+      dagster:
+        condition: service_healthy
+      nessie:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    networks:
+      - lakehouse
+
+networks:
+  lakehouse:
+    name: dlh15-net
+    driver: bridge
+
+volumes:
+  seaweed-data:
+    name: dlh15-seaweed-data
+  dagster-home:
+    name: dlh15-dagster-home

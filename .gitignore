@@ -1,0 +1,10 @@
+.env
+.env.*
+runtime/
+__pycache__/
+*.pyc
+.pytest_cache/
+.spark/
+*.log
+.DS_Store
+node_modules/
